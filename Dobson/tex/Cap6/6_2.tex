@@ -1,0 +1,241 @@
+
+\section{Resultados básicos}
+
+\subsection{Estimação de máxima verossimilhança}
+
+Da Seção 5.4.1, o estimador de máxima verossimilhança de $\bm{\beta}$ é dado por
+
+$$
+\mathbf{b} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}, \eqno{(6.3)}
+$$
+
+desde que $(\mathbf{X}^T\mathbf{X})$ seja não singular. Como $\text{E}(\mathbf{b}) = \bm{\beta}$, o estimador é não viesado. Ele tem matriz de variância-covariância $\sigma^2(\mathbf{X}^T\mathbf{X})^{-1} = \mathfrak{I}^{-1}$.
+
+No contexto de modelos lineares generalizados, $\sigma^2$ é tratada como um parâmetro de ruído. No entanto, pode-se mostrar que
+
+$$
+\widehat{\sigma}^2 = \frac{1}{N - p}(\mathbf{y} - \mathbf{X}\mathbf{b})^T(\mathbf{y} - \mathbf{X}\mathbf{b}) \eqno{(6.4)}
+$$
+
+é um estimador não viesado de $\sigma^2$ e isso pode ser usado para estimar $\mathfrak{I}$ e, assim, fazer inferências sobre $\mathbf{b}$.
+
+
+\subsection{Estimação de mínimos quadrados}
+
+Se $\text{E}(\mathbf{y}) = \mathbf{X}\bm{\beta}$ e $\text{E}[(\mathbf{y} - \mathbf{X}\bm{\beta})(\mathbf{y} - \mathbf{X}\bm{\beta})^T] = \mathbf{V}$, onde $\mathbf{V}$ é conhecida, podemos obter o estimador de mínimos quadrados $\widetilde{\bm{\beta}}$ de $\bm{\beta}$ sem fazer nenhuma suposição adicional sobre a distribuição de $\mathbf{y}$. Nós minimizamos
+
+$$
+S_w = (\mathbf{y} - \mathbf{X}\bm{\beta})^T\mathbf{V}^{-1}(\mathbf{y} - \mathbf{X}\bm{\beta}).
+$$
+
+A solução de
+
+$$
+\frac{\partial S_w}{\partial \bm{\beta}} = -2\mathbf{X}^T\mathbf{V}^{-1}(\mathbf{y} - \mathbf{X}\bm{\beta}) = \mathbf{0}
+$$
+
+é
+
+$$
+\widetilde{\bm{\beta}} = (\mathbf{X}^T\mathbf{V}^{-1}\mathbf{X})^{-1}\mathbf{X}^T\mathbf{V}^{-1}\mathbf{y},
+$$
+
+desde que as inversas das matrizes existam. Em particular, para o Modelo (6.1), onde os elementos de $\mathbf{y}$ são independentes e têm uma variância comum, então
+
+$$
+\widetilde{\bm{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}.
+$$
+
+Portanto, neste caso, os estimadores de máxima verossimilhança e os estimadores de mínimos quadrados são os mesmos.
+
+
+\subsection{Desvio (Deviance)}
+
+O resíduo correspondente a $Y_i$ é $y_i - \widehat{\mu}_i = \mathbf{x}_i^T \mathbf{b}$. Portanto, o vetor de resíduos é $\mathbf{y} - \mathbf{X}\mathbf{b}$ e a soma de quadrados dos resíduos, ou soma de quadrados residual, é $(\mathbf{y} - \mathbf{X}\mathbf{b})^T(\mathbf{y} - \mathbf{X}\mathbf{b})$. A soma de quadrados residual pode ser calculada a partir dos dados, enquanto que o desvio
+
+$$
+D = \frac{1}{\sigma^2}(\mathbf{y} - \mathbf{X}\mathbf{b})^T(\mathbf{y} - \mathbf{X}\mathbf{b})
+$$
+
+inclui a constante desconhecida $\sigma^2$ e, portanto, não pode ser calculado diretamente. A soma de quadrados residual é às vezes chamada de desvio escalonado porque
+
+$$
+(\mathbf{y} - \mathbf{X}\mathbf{b})^T(\mathbf{y} - \mathbf{X}\mathbf{b}) = \sigma^2 D.
+$$
+
+Da Seção 5.6.1, a forma quadrática no desvio pode ser expandida para fornecer
+
+$$
+\begin{aligned}
+D &= \frac{1}{\sigma^2}(\mathbf{y}^T\mathbf{y} - 2\mathbf{b}^T\mathbf{X}^T\mathbf{y} + \mathbf{b}^T\mathbf{X}^T\mathbf{X}\mathbf{b}) \\
+  &= \frac{1}{\sigma^2}(\mathbf{y}^T\mathbf{y} - \mathbf{b}^T\mathbf{X}^T\mathbf{y}) \qquad (6.5)
+\end{aligned}
+$$
+
+porque $\mathbf{X}^T\mathbf{X}\mathbf{b} = \mathbf{X}^T\mathbf{y}$ pela Equação (6.3). Esta formulação alternativa para $D$ é usada na próxima seção.
+
+
+\subsection{Teste de hipóteses}
+
+Considere uma hipótese nula $H_0$ e uma hipótese mais geral $H_1$ especificadas como
+
+$$
+H_0 : \bm{\beta} = \bm{\beta}_0 = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_q \end{bmatrix} \quad \text{e} \quad H_1 : \bm{\beta} = \bm{\beta}_1 = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_p \end{bmatrix},
+$$
+
+onde $q < p < N$. Sejam $\mathbf{X}_0$ e $\mathbf{X}_1$ as matrizes de planejamento correspondentes, $\mathbf{b}_0$ e $\mathbf{b}_1$ os estimadores de máxima verossimilhança, e $D_0$ e $D_1$ os desvios. A hipótese $H_0$ é testada contra $H_1$ usando
+
+$$
+\begin{aligned}
+\triangle D &= D_0 - D_1 = \frac{1}{\sigma^2} \left[ (\mathbf{y}^T\mathbf{y} - \mathbf{b}_0^T\mathbf{X}_0^T\mathbf{y}) - (\mathbf{y}^T\mathbf{y} - \mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y}) \right] \\
+            &= \frac{1}{\sigma^2} (\mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y} - \mathbf{b}_0^T\mathbf{X}_0^T\mathbf{y})
+\end{aligned}
+$$
+
+por (6.5). Como o modelo correspondente a $H_1$ é mais geral, é mais provável que se ajuste bem aos dados, portanto, assume-se que $D_1$ tem distribuição central $\chi^2(N - p)$.
+
+% [INSERIR CÓDIGO DA TABELA 6.1 (Tabela ANOVA) AQUI]
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/T6_1.png}
+    % \caption{\textit{Coeficientes estimados $\pm 0.67$ erros padrões (portanto, intervalos de 50\%) para a regressão da identificação partidária sobre ideologia política, etnia e outros preditores, ajustados separadamente a dados de pesquisas de cada campanha eleitoral presidencial de 1972 até 2000. Os gráficos estão em escalas diferentes, com os preditores ordenados aproximadamente em ordem decrescente das magnitudes de seus coeficientes. O conjunto de gráficos ilustra a exibição de inferências de uma série de regressões.}}
+\end{figure}
+
+Por outro lado, $D_0$ pode ter uma distribuição não central $\chi^2(N - q, v)$ se $H_0$ não for correta (veja a Seção 5.2). Neste caso, $\triangle D = D_0 - D_1$ teria a distribuição não central $\chi^2(p - q, v)$ (desde que as condições apropriadas sejam satisfeitas, veja a Seção 1.5). Portanto, a estatística
+
+$$
+F = \frac{D_0 - D_1}{p - q} \Bigg/ \frac{D_1}{N - p} = \frac{(\mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y} - \mathbf{b}_0^T\mathbf{X}_0^T\mathbf{y})}{p - q} \Bigg/ \frac{(\mathbf{y}^T\mathbf{y} - \mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y})}{N - p}
+$$
+
+terá a distribuição central $F(p - q, N - p)$ se $H_0$ for correta; caso contrário, $F$ terá uma distribuição não central. Portanto, valores de $F$ que são grandes relativos à distribuição $F(p - q, N - p)$ fornecem evidência contra $H_0$ (veja a Figura 2.5). Uma visão alternativa da estatística $F$ é em termos das somas de quadrados residuais
+
+$$
+F = \frac{S_0 - S_1}{p - q} \Bigg/ \frac{S_1}{N - p},
+$$
+
+onde $S_0 = \mathbf{y}^T\mathbf{y} - \mathbf{b}_0^T\mathbf{X}_0^T\mathbf{y}$ e $S_1 = \mathbf{y}^T\mathbf{y} - \mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y}$. Este teste de hipótese é frequentemente resumido pela tabela ANOVA mostrada na Tabela 6.1.
+
+
+\subsection{Ortogonalidade}
+
+Geralmente, inferências sobre um parâmetro para uma variável explicativa dependem de quais outras variáveis explicativas estão incluídas no modelo. Uma exceção é quando a matriz de planejamento pode ser particionada em componentes $\mathbf{X}_1, \dots, \mathbf{X}_m$ correspondentes a submodelos de interesse,
+
+$$
+\mathbf{X} = [\mathbf{X}_1, \dots, \mathbf{X}_m] \quad \text{para } m \leq p,
+$$
+
+onde $\mathbf{X}_j^T\mathbf{X}_k = \mathbf{O}$, uma matriz de zeros, para cada $j \neq k$. Neste caso, diz-se que $\mathbf{X}$ é \textbf{ortogonal}. Seja $\bm{\beta}$ com componentes correspondentes $\bm{\beta}_1, \dots, \bm{\beta}_m$ de forma que
+
+$$
+\text{E}(\mathbf{y}) = \mathbf{X}\bm{\beta} = \mathbf{X}_1\bm{\beta}_1 + \mathbf{X}_2\bm{\beta}_2 + \dots + \mathbf{X}_m\bm{\beta}_m.
+$$
+
+% [INSERIR CÓDIGO DA TABELA 6.2 (Testes de hipóteses múltiplos) AQUI]
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/T6_2.png}
+    % \caption{\textit{Coeficientes estimados $\pm 0.67$ erros padrões (portanto, intervalos de 50\%) para a regressão da identificação partidária sobre ideologia política, etnia e outros preditores, ajustados separadamente a dados de pesquisas de cada campanha eleitoral presidencial de 1972 até 2000. Os gráficos estão em escalas diferentes, com os preditores ordenados aproximadamente em ordem decrescente das magnitudes de seus coeficientes. O conjunto de gráficos ilustra a exibição de inferências de uma série de regressões.}}
+\end{figure}
+
+
+Tipicamente, os componentes correspondem a covariáveis individuais ou grupos de variáveis explicativas associadas, como variáveis \textit{dummy} denotando níveis de um fator. Se $\mathbf{X}$ pode ser particionada desta forma, então $\mathbf{X}^T\mathbf{X}$ é uma matriz bloco diagonal
+
+$$
+\mathbf{X}^T\mathbf{X} = \begin{bmatrix} 
+\mathbf{X}_1^T\mathbf{X}_1 & & \mathbf{O} \\ 
+& \ddots & \\ 
+\mathbf{O} & & \mathbf{X}_m^T\mathbf{X}_m 
+\end{bmatrix}.
+\quad \text{Também} \quad 
+\mathbf{X}^T\mathbf{y} = \begin{bmatrix} \mathbf{X}_1^T\mathbf{y} \\ \vdots \\ \mathbf{X}_m^T\mathbf{y} \end{bmatrix}.
+$$
+
+Portanto, as estimativas $\mathbf{b}_j = (\mathbf{X}_j^T\mathbf{X}_j)^{-1}\mathbf{X}_j^T\mathbf{y}$ não são alteradas pela inclusão de outros elementos no modelo e também
+
+$$
+\mathbf{b}^T\mathbf{X}^T\mathbf{y} = \mathbf{b}_1^T\mathbf{X}_1^T\mathbf{y} + \dots + \mathbf{b}_m^T\mathbf{X}_m^T\mathbf{y}.
+$$
+
+Consequentemente, as hipóteses
+
+$$
+H_1 : \bm{\beta}_1 = \mathbf{0}, \dots, H_m : \bm{\beta}_m = \mathbf{0}
+$$
+
+podem ser testadas independentemente, como mostrado na Tabela 6.2.
+
+Na prática, exceto para alguns experimentos bem planejados, a matriz de planejamento $\mathbf{X}$ quase nunca é ortogonal. Portanto, inferências sobre qualquer subconjunto de parâmetros, $\bm{\beta}_j$, digamos, dependem da ordem em que os outros termos são incluídos no modelo. Para superar essa ambiguidade, muitos programas estatísticos fornecem testes baseados em todos os outros termos sendo incluídos antes que $\mathbf{X}_j\bm{\beta}_j$ seja adicionado. As somas de quadrados e testes de hipóteses resultantes são às vezes chamados de \textbf{testes do Tipo III} (se os testes dependem da ordem sequencial de ajuste dos termos, eles são chamados de Tipo I).
+
+
+\subsection{Resíduos}
+
+Correspondendo à formulação do modelo (6.2), os resíduos são definidos como
+
+$$
+\widehat{e}_i = y_i - \mathbf{x}_i^T \mathbf{b} = y_i - \widehat{\mu}_i,
+$$
+
+onde $\widehat{\mu}_i$ é o valor ajustado. A matriz de variância-covariância do vetor de resíduos $\widehat{\mathbf{e}}$ é
+
+$$
+\begin{aligned}
+\text{E}(\widehat{\mathbf{e}}\widehat{\mathbf{e}}^T) &= \text{E}[(\mathbf{y} - \mathbf{X}\mathbf{b})(\mathbf{y} - \mathbf{X}\mathbf{b})^T] \\
+                                                      &= \text{E}(\mathbf{y}\mathbf{y}^T) - \mathbf{X}\text{E}(\mathbf{b}\mathbf{b}^T)\mathbf{X}^T \\
+                                                      &= \sigma^2[\mathbf{I} - \mathbf{X}(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T],
+\end{aligned}
+$$
+
+onde $\mathbf{I}$ é a matriz identidade. Assim, os \textbf{resíduos padronizados} são
+
+$$
+r_i = \frac{\widehat{e}_i}{\widehat{\sigma}(1 - h_{ii})^{1/2}},
+$$
+
+onde $h_{ii}$ é o $i$-ésimo elemento na diagonal da \textbf{matriz de projeção} ou \textbf{matriz chapéu} (\textit{hat matrix}) $\mathbf{H} = \mathbf{X}(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T$ e $\widehat{\sigma}^2$ é uma estimativa de $\sigma^2$.
+
+Esses resíduos devem ser usados para verificar a adequação do modelo ajustado usando os vários gráficos e outros métodos discutidos na Seção 2.3.4. Essas ferramentas de diagnóstico incluem verificar a linearidade das associações entre variáveis, independência serial de observações, Normalidade dos resíduos e associações com outras variáveis explicativas potenciais que não estão incluídas no modelo.
+
+
+\subsection{Outros diagnósticos}
+
+Além dos resíduos, existem vários outros métodos para avaliar a adequação de um modelo e para identificar observações incomuns ou influentes.
+
+Um \textbf{outlier} (ou valor atípico) é uma observação que não é bem ajustada pelo modelo. Uma \textbf{observação influente} é aquela que tem um efeito relativamente grande nas inferências baseadas no modelo. Observações influentes podem ou não ser outliers e vice-versa.
+
+O valor $h_{ii}$, o $i$-ésimo elemento na diagonal da matriz chapéu, é chamado de \textbf{alavancagem} (\textit{leverage}) da $i$-ésima observação. Uma observação com alta alavancagem pode fazer uma diferença substancial no ajuste do modelo. Como regra prática, se $h_{ii}$ for maior que duas ou três vezes $p/N$, pode ser uma preocupação (onde $p$ é o número de parâmetros e $N$ o número de observações).
+
+Medidas que combinam resíduos padronizados e alavancagem incluem
+
+$$
+\text{DFITS}_i = r_i \left( \frac{h_{ii}}{1 - h_{ii}} \right)^{1/2}
+$$
+
+e a \textbf{distância de Cook}
+
+$$
+D_i = \frac{1}{p} \left( \frac{h_{ii}}{1 - h_{ii}} \right) r_i^2.
+$$
+
+Grandes valores destas estatísticas indicam que a $i$-ésima observação é influente; por exemplo, sugere-se que valores da distância de Cook maiores que a unidade podem requerer investigação adicional. Detalhes de testes de hipóteses para estas e estatísticas relacionadas são dados, por exemplo, por Cook e Weisberg (1999).
+
+Outra abordagem para identificar observações influentes é ajustar um modelo com e sem cada observação e ver que diferença isso faz nas estimativas $\mathbf{b}$ e nas estatísticas gerais de qualidade de ajuste, como o desvio ou o valor mínimo do critério da soma de quadrados. Por exemplo, a estatística \textbf{delta-beta} é definida por
+
+$$
+\triangle \widehat{\beta}_j = b_j - b_{j(i)}
+$$
+
+onde $b_{j(i)}$ denota a estimativa de $\beta_j$ obtida quando a $i$-ésima observação é omitida dos dados. Essas estatísticas podem ser padronizadas dividindo-se por seus erros padrão e, em seguida, podem ser comparadas com a distribuição Normal padrão para identificar aquelas incomumente grandes. Elas podem ser plotadas contra os números de observação $i$ para que as observações "ofensoras" possam ser facilmente identificadas.
+
+Os delta-betas podem ser combinados sobre todos os parâmetros usando
+
+$$
+D_i = \frac{1}{p\widehat{\sigma}^2} (\mathbf{b} - \mathbf{b}_{(i)})^T \mathbf{X}^T\mathbf{X}(\mathbf{b} - \mathbf{b}_{(i)}),
+$$
+
+onde $\mathbf{b}_{(i)}$ denota o vetor de estimativas $b_{j(i)}$. Esta estatística é, de fato, igual à distância de Cook (Kutner et al. 2005).
+
+De forma semelhante, a influência da $i$-ésima observação no desvio, chamada de \textbf{delta-desvio} (\textit{delta-deviance}), pode ser calculada como a diferença entre o desvio para o modelo ajustado a partir de todos os dados e o desvio para o mesmo modelo com a $i$-ésima observação omitida.
+
+Para modelos lineares Normais, existem simplificações algébricas destas estatísticas, o que significa que, de fato, os modelos não precisam ser reajustados omitindo-se uma observação de cada vez. As estatísticas podem ser calculadas facilmente e são fornecidas rotineiramente pela maioria dos softwares estatísticos. Mais detalhes destas ferramentas de diagnóstico são dados em muitos livros didáticos sobre regressão, como Weisberg (2014) e Fox e Weisberg (2011), o qual tem um pacote R relacionado.
+
+Uma vez que uma observação influente ou um outlier é detectado, o primeiro passo é determinar se pode ser um erro de medição, erro de transcrição ou algum outro engano. Ela deve ser removida do conjunto de dados apenas se houver um bom motivo substantivo para fazê-lo. Caso contrário, uma possível solução é retê-la e relatar os resultados que são obtidos com e sem a sua inclusão nos cálculos.

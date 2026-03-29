@@ -1,0 +1,29 @@
+
+\section{Introdução}
+Este capítulo é sobre modelos da forma
+
+$$
+\text{E}(Y_i) = \mu_i = \mathbf{x}_i^T \bm{\beta}; \quad Y_i \sim \text{N}(\mu_i, \sigma^2), \eqno{(6.1)}
+$$
+
+onde $Y_1, \dots, Y_N$ são variáveis aleatórias independentes. A função de ligação é a função identidade, isto é, $g(\mu_i) = \mu_i$. Este modelo é usualmente escrito como
+
+$$
+\mathbf{y} = \mathbf{X}\bm{\beta} + \mathbf{e}, \eqno{(6.2)}
+$$
+
+onde
+
+$$
+\mathbf{y} = \begin{bmatrix} Y_1 \\ \vdots \\ Y_N \end{bmatrix}, \quad
+\mathbf{X} = \begin{bmatrix} \mathbf{x}_1^T \\ \vdots \\ \mathbf{x}_N^T \end{bmatrix}, \quad
+\bm{\beta} = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_p \end{bmatrix}, \quad
+\mathbf{e} = \begin{bmatrix} e_1 \\ \vdots \\ e_N \end{bmatrix}
+$$
+
+e os $e_i$'s são variáveis aleatórias independentes e identicamente distribuídas com $e_i \sim \text{N}(0, \sigma^2)$ para $i = 1, \dots, N$. Regressão linear múltipla, análise de variância (ANOVA) e análise de covariância (ANCOVA) são todos desta forma e juntos são às vezes chamados de \textbf{modelos lineares gerais}.
+
+A cobertura neste livro não é detalhada, em vez disso, a ênfase está naqueles aspectos que são particularmente relevantes para a abordagem de ajuste de modelo para análise estatística. Muitos livros fornecem muito mais detalhes, por exemplo, Kutner et al. (2005).
+
+O capítulo começa com um resumo de resultados básicos, derivados principalmente em capítulos anteriores. Em seguida, as principais questões são ilustradas através de cinco exemplos numéricos.
+

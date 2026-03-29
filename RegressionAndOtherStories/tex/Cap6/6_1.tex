@@ -1,0 +1,20 @@
+\subsection*{6.1 Modelos de regressão}
+
+O modelo de regressão mais simples é linear com um único preditor:
+
+$$y = a + bx + \text{erro}.$$
+
+As quantidades $a$ e $b$ são chamadas de \textit{coeficientes} ou, mais genericamente, \textit{parâmetros} do modelo.
+O modelo linear simples pode ser elaborado de várias maneiras, incluindo:
+
+\begin{itemize}
+  \item Preditores adicionais: $y = \beta_0 + \beta_1x_1 + \beta_2x_2 + \dots + \beta_kx_k + \text{erro}$, escrito em notação vetor-matriz como $y = X\beta + \text{erro}$.
+  \item Modelos não lineares como $\log y = a + b \log x + \text{erro}$.
+  \item Modelos não aditivos como $y = \beta_0 + \beta_1x_1 + \beta_2x_2 + \beta_3x_1x_2 + \text{erro}$, que contém uma \textit{interação} entre as variáveis de entrada $x_1$ e $x_2$.
+  \item \textit{Modelos lineares generalizados}, que estendem o modelo de regressão linear para trabalhar com resultados discretos e outros dados que não podem ser bem ajustados com erros aditivos normalmente distribuídos, por exemplo, prever o apoio ao candidato presidencial Republicano ou Democrata com base na idade, sexo, renda, etc., do respondente da pesquisa.
+  \item \textit{Modelos não paramétricos}, que incluem um grande número de parâmetros para permitir curvas essencialmente arbitrárias para o valor previsto de $y$ dado $x$.
+  \item \textit{Modelos multinível}, nos quais os coeficientes em uma regressão podem variar por grupo ou por situação. Por exemplo, um modelo que prevê notas na faculdade com base em pontuações de testes de admissão pode ter coeficientes que variam de acordo com a faculdade.
+  \item \textit{Modelos com erro de medição}, nos quais os preditores $x$, bem como os resultados $y$, são medidos com erro e há o objetivo de estimar a relação entre as quantidades subjacentes. Um exemplo é estimar o efeito de um medicamento sob adesão parcial, de modo que a dose tomada por cada paciente individual não seja exatamente conhecida.
+\end{itemize}
+
+Neste livro, focaremos nas quatro primeiras generalizações acima.

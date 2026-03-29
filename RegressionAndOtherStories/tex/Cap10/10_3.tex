@@ -1,0 +1,58 @@
+% --- Seção 10.3: Interações ---
+
+\subsection*{10.3 Interações}
+
+No modelo (10.3), a inclinação da regressão da pontuação do teste da criança sobre o QI da mãe foi forçada a ser igual entre os subgrupos definidos pela conclusão do ensino médio da mãe, mas a inspeção dos dados na Figura 10.3 sugere que as inclinações diferem substancialmente. Um remédio para isso é incluir uma \textit{interação} entre \texttt{mom\_hs} e \texttt{mom\_iq} — ou seja, um novo preditor definido como o produto dessas duas variáveis. Isso permite que a inclinação varie entre os subgrupos. No R, ajustamos e exibimos o modelo com:
+
+\begin{verbatim}
+fit_4 <- stan_glm(kid_score ~ mom_hs + mom_iq + mom_hs:mom_iq, data=kidiq)
+print(fit_4)
+\end{verbatim}
+
+incluindo assim os \textit{efeitos principais} e sua interação, \texttt{mom\_hs:mom\_iq}. O modelo ajustado,
+
+$$ \text{kid\_score} = -11 + 51 * \text{mom\_hs} + 1.1 * \text{mom\_iq} - 0.5 * \text{mom\_hs} * \text{mom\_iq} + \text{erro}, $$
+
+é exibido na Figura 10.4a, com linhas separadas para cada subgrupo definido pela educação materna.
+A Figura 10.4b mostra as linhas de regressão em uma escala com o eixo $x$ estendido até zero para exibir os interceptos — os pontos no eixo $y$ onde as linhas cruzam o zero. Isso destaca que o intercepto não tem interpretação direta quando a gama de valores possíveis do preditor está longe de zero.
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.4 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/10_4.png}
+    \caption{\textit{(a) Linhas de regressão da pontuação do teste da criança sobre o QI da mãe com símbolos diferentes para crianças de mães que concluíram o ensino médio (círculos claros) e aquelas cujas mães não concluíram o ensino médio (pontos escuros). A interação permite uma inclinação diferente em cada grupo, com linhas claras e escuras correspondendo aos pontos claros e escuros. (b) Mesmo gráfico, mas com eixos horizontal e vertical estendidos a zero para revelar os interceptos.}}
+\end{figure}
+\vspace{2em}
+
+Deve-se tomar cuidado ao interpretar os coeficientes neste modelo. Extraímos significado do modelo ajustado examinando as pontuações de teste médias ou previstas dentro e entre subgrupos específicos. Alguns coeficientes são interpretáveis apenas para certos subgrupos.
+
+\begin{itemize}
+    \item \textit{O intercepto} representa as pontuações de teste previstas para crianças cujas mães não concluíram o ensino médio e tinham QIs de 0 — não é um cenário realista. Como discutimos nas Seções 12.1–12.2, os interceptos podem ser mais interpretáveis se as variáveis de entrada forem centralizadas antes de serem incluídas como preditores de regressão.
+    \item \textit{O coeficiente de} \texttt{mom\_hs} pode ser concebido como a diferença entre as pontuações de teste previstas para crianças cujas mães não concluíram o ensino médio e tinham QIs de 0, e crianças cujas mães concluíram o ensino médio e tinham QIs de 0. Você pode ver isso apenas substituindo os números apropriados e comparando as equações. Como é implausível imaginar mães com QIs de 0, este coeficiente não é facilmente interpretável.
+    \item \textit{O coeficiente de} \texttt{mom\_iq} pode ser pensado como a comparação das pontuações médias dos testes entre crianças cujas mães não concluíram o ensino médio, mas cujas mães diferem em 1 ponto no QI. Esta é a inclinação da linha escura na Figura 10.4.
+    \item \textit{O coeficiente do termo de interação} representa a \textit{diferença} na inclinação para \texttt{mom\_iq}, comparando crianças com mães que concluíram e não concluíram o ensino médio: ou seja, a diferença entre as inclinações das linhas clara e escura na Figura 10.4.
+\end{itemize}
+
+Uma maneira equivalente de entender o modelo é olhar para as linhas de regressão separadas para filhos de mães que concluíram o ensino médio e para aqueles cujas mães não o fizeram:
+
+\begin{align*}
+\text{mom\_hs} = 0 : \quad \text{kid\_score} &= -11 + 51 * 0 + 1.1 * \text{mom\_iq} - 0.5 * 0 * \text{mom\_iq} \\
+&= -11 + 1.1 * \text{mom\_iq} \\[1em]
+\text{mom\_hs} = 1 : \quad \text{kid\_score} &= -11 + 51 * 1 + 1.1 * \text{mom\_iq} - 0.5 * 1 * \text{mom\_iq} \\
+&= 40 + 0.6 * \text{mom\_iq}.
+\end{align*}
+
+As inclinações estimadas de 1,1 para crianças cujas mães não concluíram o ensino médio e de 0,6 para crianças de mães que o fizeram são diretamente interpretáveis. Os interceptos ainda sofrem com o problema de só serem interpretáveis para QIs maternos de 0.
+
+\subsubsection*{Quando devemos procurar por interações?}
+
+% Nota de margem: Exemplo: Radônio, tabagismo e câncer de pulmão
+
+As interações podem ser importantes, e o primeiro lugar onde tipicamente as procuramos é com preditores que têm grandes coeficientes quando não interagem. Como um exemplo familiar, o tabagismo está fortemente associado ao câncer. Em estudos epidemiológicos de outros carcinógenos, é crucial ajustar para o tabagismo tanto como um preditor sem interação quanto como uma interação, porque a força da associação entre outros fatores de risco e o câncer pode depender de o indivíduo ser ou não fumante. Ilustramos essa interação na Figura 1.7 com o exemplo da exposição ao radônio residencial: altos níveis de radônio estão associados a uma maior probabilidade de câncer — mas essa diferença é muito maior para fumantes do que para não fumantes.
+
+Incluir interações é uma forma de permitir que um modelo seja ajustado de maneira diferente a diferentes subconjuntos de dados. Essas duas abordagens — ajustar modelos separadamente dentro de subgrupos distintos versus ajustar um modelo com interação para a amostra completa — estão relacionadas, como discutiremos mais adiante no contexto de modelos multinível.
+
+\subsubsection*{Interpretando coeficientes de regressão na presença de interações}
+
+Modelos com interações frequentemente podem ser interpretados mais facilmente se pré-processarmos os dados centralizando cada variável de entrada em torno de sua média ou de algum outro ponto de referência conveniente. Discutiremos isso na Seção 12.2 no contexto de transformações lineares.

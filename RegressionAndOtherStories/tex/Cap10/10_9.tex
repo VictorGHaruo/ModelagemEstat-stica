@@ -1,0 +1,26 @@
+% --- Seção 10.9: Ajustando o mesmo modelo a muitos conjuntos de dados ---
+
+\subsection*{10.9 Ajustando o mesmo modelo a muitos conjuntos de dados}
+
+É comum ajustar um modelo de regressão repetidamente, seja para conjuntos de dados diferentes ou para subconjuntos de um conjunto de dados existente. Por exemplo, pode-se estimar a relação entre altura e ganhos usando pesquisas de vários anos, ou de vários países, ou dentro de diferentes regiões ou estados dos Estados Unidos.
+
+Além do escopo deste livro está a \textit{modelagem multinível}, uma forma de estimar uma regressão repetidamente, agrupando parcialmente (\textit{partially pooling}) informações dos diferentes ajustes. Aqui, consideramos o procedimento mais informal de estimar a regressão separadamente — sem agrupamento entre anos ou grupos — e, em seguida, exibir todas essas estimativas juntas, o que pode ser considerado como um precursor informal da modelagem multinível. Esta é uma forma de replicação que pode ser facilmente aplicada em muitos cenários.
+
+O método de modelagem repetida, seguido por gráficos de séries temporais das estimativas, às vezes é chamado de "arma secreta" (\textit{secret weapon}) porque é muito fácil e poderoso, mas ainda assim é raramente usado como uma ferramenta analítica de dados. Suspeitamos que uma razão para sua raridade de uso é que, uma vez que se reconhece a estrutura de série temporal de um conjunto de dados, é natural querer dar o próximo passo e modelar isso diretamente. Na prática, no entanto, há uma ampla gama de problemas para os quais uma análise transversal (\textit{cross-sectional}) é informativa, e para os quais uma exibição em série temporal é apropriada para dar uma noção de tendências.
+
+\subsubsection*{Prevendo a identificação partidária}
+
+Ilustramos a arma secreta com uma série de regressões transversais modelando a identificação partidária dada a ideologia política e variáveis demográficas.\footnote{Dados e código para este exemplo estão na pasta \texttt{NES}.}
+
+Os cientistas políticos há muito se interessam pela identificação partidária e suas mudanças ao longo do tempo. Aqui estudamos essas tendências usando o Estudo Eleitoral Nacional (\textit{National Election Study}), que pergunta sobre identificação partidária em uma escala de 1 a 7 (1 = Democrata forte, 2 = Democrata, 3 = Democrata fraco, 4 = independente, $\dots$, 7 = Republicano forte), a qual tratamos como uma variável contínua. Incluímos os seguintes preditores: ideologia política (1 = liberal forte, 2 = liberal, $\dots$, 7 = conservador forte), etnia (0 = branco, 1 = negro, 0.5 = outro), idade (como categorias: 18–29, 30–44, 45–64 e 65+ anos, com a categoria de idade mais baixa como referência), educação (1 = sem ensino médio, 2 = formado no ensino médio, 3 = alguma faculdade, 4 = formado na faculdade), sexo (0 = masculino, 1 = feminino) e renda (1 = 0–16º percentil, 2 = 17–33º percentil, 3 = 34–67º percentil, 4 = 68–95º percentil, 5 = 96–100º percentil).
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.9 ---
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=\textwidth]{img/10_9.png}
+    \caption{\textit{Coeficientes estimados $\pm 0.67$ erros padrões (portanto, intervalos de 50\%) para a regressão da identificação partidária sobre ideologia política, etnia e outros preditores, ajustados separadamente a dados de pesquisas de cada campanha eleitoral presidencial de 1972 até 2000. Os gráficos estão em escalas diferentes, com os preditores ordenados aproximadamente em ordem decrescente das magnitudes de seus coeficientes. O conjunto de gráficos ilustra a exibição de inferências de uma série de regressões.}}
+\end{figure}
+\vspace{2em}
+
+A Figura 10.9 mostra os coeficientes estimados rastreados ao longo do tempo. Ideologia e etnia são as mais importantes, e seus coeficientes vêm mudando ao longo do tempo. A ideologia está em uma escala de sete pontos, então seus coeficientes devem ser multiplicados por 4 para obter a mudança esperada ao comparar um liberal (ideologia = 2) com um conservador (ideologia = 6). As diferenças preditivas para idade e sexo mudam de forma bastante dramática durante o período de 30 anos. De forma mais geral, a Figura 10.9 demonstra o poder de exibir múltiplos ajustes de modelo próximos uns dos outros em um gráfico, revelando assim padrões médios (em comparação com as linhas zero mostradas em cada gráfico) e tendências.

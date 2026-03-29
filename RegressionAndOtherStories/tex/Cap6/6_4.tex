@@ -1,0 +1,100 @@
+\subsection*{6.4 Origens históricas da regressão}
+
+"Regressão" é definida no dicionário como "o processo ou uma instância de regredir, como a um estado menos perfeito ou menos desenvolvido." Como esse termo passou a ser usado para predição estatística? Essa conexão vem de Francis Galton, um dos cientistas sociais quantitativos originais, que ajustou modelos lineares para entender a hereditariedade da altura humana. Prevendo a altura das crianças a partir da altura dos pais, ele notou que os filhos de pais altos tendiam a ser mais altos que a média, mas menos altos que seus pais. Na outra direção, filhos de pais mais baixos tendiam a ser mais baixos que a média, mas menos baixos que seus pais. Assim, de uma geração para a seguinte, as alturas das pessoas "regrediram" para a média (ou \textit{mean}, no jargão estatístico).
+
+\subsubsection*{Alturas das filhas "regredindo" para a média}
+
+Ilustramos com um estudo clássico da hereditariedade da altura, publicado em 1903 por Karl Pearson e Alice Lee.$^5$ A Figura 6.3a mostra os dados das alturas de mães e filhas junto com a regressão linha — a linha de melhor ajuste para prever a altura das filhas a partir da altura das mães. A linha passa pela média (average) de $x$ e $y$, mostrada com um grande ponto no centro do gráfico.
+
+A Figura 6.3b mostra a linha isoladamente, a fórmula, $y = 30 + 0.54x$, que também podemos escrever como,
+
+$$y = 30 + 0.54x + \text{erro}, \quad (6.1)$$
+
+para enfatizar que o modelo não ajusta pontos de dados individuais perfeitamente. Daremos o código em R para exibir os dados e ajustar a linha, mas primeiro discutiremos brevemente a própria linha.
+
+\vspace{2em}
+% --- ESPAÇO PARA A IMAGEM DA FIGURA 6.4 ---
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/6_4.png}
+  \caption{\textbf{Figura 6.4} \textit{(a) Linha de regressão ajustada, $y = 30 + 0.54x$, plotada usando intercepto e inclinação. (b) Dificuldade da formulação intercepto-inclinação no contexto dos dados no exemplo de altura. O intercepto de 30 polegadas corresponde à altura prevista de uma filha cuja mãe tem insignificantes 0 polegadas de altura.}}
+\end{figure}
+\vspace{2em}
+
+A equação $y = 30 + 0.54x$ descreve uma linha com intercepto $30$ e inclinação $0.54$, como mostrado na Figura 6.4a. A fórmula intercepto-inclinação é uma maneira fácil de visualizar uma linha, mas pode apresentar problemas em vários contextos do mundo real, como demonstramos na Figura 6.4b. A inclinação da linha de $0.54$ é claramente interpretável em qualquer caso — adicionar uma polegada à altura da mãe corresponde a um aumento de $0.54$ polegadas na altura prevista da filha — mas o intercepto de $30$ é difícil de entender isoladamente: ele corresponde à altura prevista de uma filha cuja mãe tem insignificantes $0$ polegadas de altura.
+
+Em vez disso, podemos usar uma expressão diferente para a linha de regressão, centralizando-a não em $0$, mas na média dos dados. A equação $y = 30 + 0.54x$ pode ser equivalentemente escrita como,
+
+$$y = 63.9 + 0.54(x - 62.5), \quad (6.2)$$
+
+como mostrado na Figura 6.3b. Esta fórmula mostra que quando $x = 62.5$, prevê-se que $y$ seja $63.9$.
+
+Para colocar isso no contexto do exemplo, se uma mãe tem altura média, prevê-se que sua filha adulta tenha altura média. E então, para cada polegada que uma mãe for mais alta (ou mais baixa) que a altura média, espera-se que sua filha seja cerca de meia polegada mais alta (ou mais baixa) do que a média para sua geração.
+
+\subsubsection*{Ajustando o modelo no R}
+
+A equação $y = 30 + 0.54x$ é a linha aproximada de melhor ajuste, onde "melhor ajuste" é definido como minimizar a soma dos erros quadráticos; ou seja, um algoritmo encontra os valores de $a$ e $b$ que minimizam $\sum_{i=1}^n (y_i - (a + bx_i))^2$. A Seção 8.1 discute a fórmula pela qual essa solução é calculada, mas aqui mostramos como obter a resposta no R.
+
+Começamos lendo os dados e olhando as cinco primeiras linhas, apenas para verificar os números:
+
+\begin{verbatim}
+heights <- read.table("Heights.txt", header=TRUE)
+print(heights[1:5,])
+\end{verbatim}
+
+Isso é o que aparece:
+
+\begin{verbatim}
+  daughter_height mother_height
+1            52.5          59.5
+2            52.5          59.5
+3            53.5          59.5
+4            53.5          59.5
+5            55.5          59.5
+\end{verbatim}
+
+Pode-se olhar mais facilmente para o início de uma matriz digitando \texttt{head(data)}, mas aqui escolhemos explicitamente as primeiras cinco linhas para demonstrar as capacidades de indexação do R. Continuamos ajustando uma regressão para prever as alturas das filhas a partir das alturas das mães:
+
+\begin{verbatim}
+fit_1 <- stan_glm(daughter_height ~ mother_height, data=heights)
+print(fit_1)
+\end{verbatim}
+
+E isso é o que vemos:
+
+\begin{verbatim}
+                Median MAD_SD
+(Intercept)     29.8   0.8
+mother_height    0.5   0.0
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 2.3    0.0
+\end{verbatim}
+
+Os dados têm alturas de 5524 pares de mãe e filha, e o modelo possui três parâmetros: um intercepto, um coeficiente para a altura das mães e um desvio padrão residual.
+
+Nosso próximo passo é representar graficamente os dados. Os números são relatados de forma discreta em compartimentos (\textit{bins}) de uma polegada (por exemplo, "59.5" corresponde a uma altura entre 59 e 60 polegadas); para podermos exibi-los como um \textit{scatterplot}, imputamos valores aleatórios dentro desses intervalos:
+
+\begin{verbatim}
+n <- nrow(heights)
+mother_height_jitt <- heights$mother_height + runif(n, -0.5, 0.5)
+daughter_height_jitt <- heights$daughter_height + runif(n, -0.5, 0.5)
+\end{verbatim}
+
+Nós então fazemos o \textit{scatterplot}:
+
+\begin{verbatim}
+plot(mother_height_jitt, daughter_height_jitt, xlab="Mother's height (inches)",
+     ylab="Adult daughter's height (inches)")
+\end{verbatim}
+
+E extraímos os coeficientes da regressão e adicionamos a linha ajustada ao gráfico:
+
+\begin{verbatim}
+a_hat <- coef(fit_1)[1]
+b_hat <- coef(fit_1)[2]
+abline(a_hat, b_hat)
+\end{verbatim}
+
+Se você fizer essas etapas por conta própria, obterá um gráfico que se parece com a Figura 6.3a, mas sem alguns dos recursos bonitos que exigem algumas linhas extras de R para renderizar.

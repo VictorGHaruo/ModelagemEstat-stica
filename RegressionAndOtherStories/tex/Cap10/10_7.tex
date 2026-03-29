@@ -1,0 +1,72 @@
+% --- Seção 10.7: Notação matemática e inferência estatística ---
+
+\subsection*{10.7 Notação matemática e inferência estatística}
+
+Ao ilustrar exemplos específicos, é útil usar nomes de variáveis descritivos. Para discutir teoria mais geral e manipulações de dados, no entanto, adotaremos uma notação matemática genérica. Esta seção introduz essa notação e discute também o aspecto estocástico do modelo.
+
+\subsubsection*{Preditores}
+
+Usamos o termo \textit{preditores} para as colunas na matriz $X$ (além do termo constante), e também às vezes usamos o termo quando queremos enfatizar a informação que entra nos preditores. Por exemplo, considere o modelo que inclui a interação entre a educação materna e o QI materno:
+
+$$ \text{kid\_score} = 58 + 16 * \text{mom\_hs} + 0.5 * \text{mom\_iq} - 0.2 * \text{mom\_hs} * \text{mom\_iq} + \text{erro}. $$
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.8 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/10_8.png}
+    \caption{\textit{Notação para modelagem de regressão. O modelo é ajustado aos resultados observados $y$ dados os preditores $X$. Como descrito no texto, o modelo pode então ser aplicado para prever resultados não observados $\tilde{y}$ (indicados por pequenos pontos de interrogação), dados preditores em novos dados $\tilde{X}$.}}
+\end{figure}
+\vspace{2em}
+
+Esta regressão tem três \textit{preditores}: ensino médio materno, QI materno e ensino médio materno * QI. Dependendo do contexto, o termo constante às vezes também é chamado de preditor.
+
+\subsubsection*{Regressão em notação vetor-matriz}
+
+
+Seguimos a notação usual e rotulamos o resultado para o $i$-ésimo indivíduo como $y_i$ e a predição determinística como $X_i\beta = \beta_1 X_{i1} + \dots + \beta_k X_{ik}$, indexando as pessoas nos dados como $i = 1, \dots, n$. Em nosso exemplo mais recente, $y_i$ é a pontuação do teste da $i$-ésima criança, e há $n = 1378$ pontos de dados e $k = 4$ itens no vetor $X_i$ (a $i$-ésima linha da matriz $X$): $X_{i1}$, um \textit{termo constante} que é definido como igual a 1 para todas as pessoas; $X_{i2}$, o status de conclusão do ensino médio da mãe (codificado como 0 ou 1); $X_{i3}$, a pontuação do teste da mãe; e $X_{i4}$, a interação entre a pontuação do teste da mãe e o status de conclusão do ensino médio. O vetor $\beta$ de coeficientes tem comprimento $k = 4$ também.
+
+Os desvios dos resultados em relação ao modelo, chamados de \textit{erros}, são rotulados como $\epsilon_i$ e assumidos como seguindo uma distribuição normal com média 0 e desvio padrão $\sigma$, a qual escrevemos como $\text{normal}(0, \sigma)$. O termo \textit{resíduo} é usado para as diferenças entre os resultados e as predições do modelo estimado. Assim, $y - X\beta$ e $y - X\hat{\beta}$ são os vetores de erros e resíduos, respectivamente. Usamos a notação $\tilde{y}$ para predições do modelo, dados novos dados $\tilde{X}$; veja a Figura 10.8.
+
+As convenções variam entre as disciplinas a respeito de quais termos usar para as variáveis a que nos referimos como preditores e resultados (ou respostas). Alguns usam os termos "variável independente" para preditores e "variável dependente" para o resultado. Esses termos vieram de uma época em que os modelos de regressão eram usados para modelar resultados de experimentos onde a manipulação das variáveis de entrada poderia ter levado a preditores que fossem independentes uns dos outros. Isso raramente é o caso nas ciências sociais, no entanto, portanto evitamos esses termos. Outras vezes, o resultado e os preditores são chamados de variáveis do "lado esquerdo" e "lado direito".
+
+\subsubsection*{Duas maneiras de escrever o modelo}
+
+O modelo de regressão linear clássico pode então ser escrito matematicamente como
+$$ y_i = \beta_1 X_{i1} + \dots + \beta_k X_{ik} + \epsilon_i, \quad \text{para } i = 1, \dots, n, \quad (10.4) $$
+onde os erros $\epsilon_i$ têm distribuições normais independentes com média 0 e desvio padrão $\sigma$.
+Uma representação equivalente é,
+$$ y_i = X_i\beta + \epsilon_i, \quad \text{para } i = 1, \dots, n, $$
+onde $X$ é uma matriz $n$ por $k$ com a $i$-ésima linha $X_i$, ou, usando notação multivariada,
+$$ y_i \sim \text{normal}(X_i\beta, \sigma), \quad \text{para } i = 1, \dots, n. $$
+Para uma notação ainda mais compacta, podemos usar,
+$$ y \sim \text{multivariate normal}(X\beta, \sigma^2 I), $$
+onde $y$ é um vetor de comprimento $n$, $X$ é uma matriz $n \times k$ de preditores, $\beta$ é um vetor coluna de comprimento $k$, e $I$ é a matriz identidade $n \times n$. O ajuste do modelo (em qualquer uma de suas formas) usando mínimos quadrados produz as estimativas $\hat{\beta}$ e $\hat{\sigma}$, conforme demonstramos na Seção 8.1 para regressão simples com apenas um preditor e um termo constante.
+
+\subsubsection*{Mínimos quadrados, máxima verossimilhança e inferência Bayesiana}
+
+Os passos de estimação e inferência estatística na regressão linear com múltiplos preditores são os mesmos que com um preditor, conforme descrito nas Seções 8.1 e 9.5. O ponto de partida é a estimativa de mínimos quadrados, isto é, o vetor $\hat{\beta}$ que minimiza a soma dos resíduos quadráticos, $\text{RSS} = \sum_{i=1}^n (y_i - X_i\hat{\beta})^2$. Para o modelo de regressão linear padrão com preditores que são medidos com precisão e erros que são independentes, de variância igual e normalmente distribuídos, a solução de mínimos quadrados é também a estimativa de máxima verossimilhança. A única pequena diferença em relação à Seção 8.1 é que a estimativa padrão do desvio padrão residual é
+$$ \hat{\sigma} = \sqrt{\text{RSS}/(n - k)}, \quad (10.5) $$
+onde $k$ é o número de coeficientes de regressão. Isso se reduz à fórmula (8.5) na página 104 para uma regressão com um preditor, caso em que $k = 2$.
+
+\subsubsection*{Parâmetros não identificados, colinearidade e a função de verossimilhança}
+
+Na máxima verossimilhança, os parâmetros são não identificados (\textit{nonidentified}) se puderem ser alterados sem alterar a verossimilhança. Continuando com a analogia da "colina" da Seção 8.1, a não identificabilidade corresponde a uma "crista" (\textit{ridge}) na verossimilhança — uma direção no espaço de parâmetros na qual a verossimilhança é plana.
+
+Dito de outra forma, um modelo é dito \textit{não identificável} se contém parâmetros que não podem ser estimados de forma única — ou, dito de outra forma, que têm erros padrões infinitos. Os parâmetros problemáticos são chamados de \textit{não identificados}. O exemplo mais familiar e importante de não identificabilidade surge da \textit{colinearidade} (também chamada de multicolinearidade) de preditores de regressão. Um conjunto de preditores é colinear se houver uma combinação linear deles que seja igual a 0 para todos os dados. Discutimos este problema no contexto de variáveis indicadoras no final da Seção 12.5.
+
+Um exemplo simples de colinearidade é um modelo prevendo resultados familiares dado o número de meninos na família, o número de meninas e o número total de crianças. Rotulando esses preditores como $x_{2i}$, $x_{3i}$ e $x_{4i}$, respectivamente, para a família $i$ (com $x_{1i} = 1$ sendo reservado para o termo constante na regressão), temos $x_{4i} = x_{2i} + x_{3i}$, assim $-x_{2i} - x_{3i} + x_{4i} = 0$ e o conjunto de preditores é colinear.
+
+Também podem haver problemas com \textit{quase}-colinearidade, o que leva à fraca identificação. Por exemplo, suponha que você tente prever as alturas das pessoas a partir dos comprimentos de seus pés esquerdo e direito. Esses dois preditores são quase (mas não exatamente) colineares, e como resultado será difícil desemaranhar os dois coeficientes, e podemos caracterizar a regressão ajustada como instável, no sentido de que se fosse reajustada com novos dados, uma nova amostra da mesma população, poderíamos ver resultados muito diferentes. Essa instabilidade deve se refletir em grandes erros padrões para os coeficientes estimados.
+
+\subsubsection*{Testes de hipóteses: por que não gostamos de testes $t$ e testes $F$}
+
+Uma coisa que \textit{não} recomendamos são os testes de significância de hipótese nula tradicionais. Para referência, revisamos aqui os dois procedimentos mais comuns desse tipo.
+
+O teste $t$ é usado para demonstrar que um coeficiente de regressão é estatisticamente e significativamente diferente de zero, e é formalmente um teste da hipótese nula de que um determinado coeficiente $\beta_j$ é igual a zero. Sob certas suposições, o coeficiente de regressão padronizado $\hat{\beta}_j/\text{s.e.}_j$ seguirá aproximadamente uma distribuição $t_{n-k}$ sob a hipótese nula, e assim a hipótese nula pode ser rejeitada em um nível de significância especificado se $|\hat{\beta}_j/\text{s.e.}_j|$ exceder o quantil correspondente da distribuição $t_{n-k}$.
+
+O teste $F$ é usado para demonstrar que há evidências de que um modelo de regressão inteiro — não apenas qualquer coeficiente particular — adiciona poder preditivo, e é formalmente um teste da hipótese nula de que \textit{todos} os coeficientes no modelo, exceto o termo constante, são iguais a zero. Sob certas suposições, a razão da soma dos quadrados total para a soma dos quadrados dos resíduos, adequadamente escalonada, segue algo chamado de distribuição $F$, e assim a hipótese nula pode ser rejeitada se a razão da soma de quadrados exceder algum nível que depende tanto do tamanho da amostra $n$ quanto do número de preditores $k$.
+
+Nós essencialmente não temos interesse em usar testes de hipóteses para regressão porque quase nunca encontramos problemas onde faria sentido pensar nos coeficientes como sendo exatamente zero. Assim, a rejeição de hipóteses nulas é irrelevante, já que isso se resume a rejeitar algo que nunca levamos a sério em primeiro lugar. No mundo real, com dados suficientes, qualquer hipótese pode ser rejeitada.
+
+Dito isso, a incerteza na estimativa é real, e nós respeitamos a questão mais profunda sendo abordada pelos testes de hipóteses, que é avaliar quando uma estimativa é sobrecarregada por ruído, de modo que algum coeficiente ou conjunto de coeficientes particular poderia muito bem ser zero, no que diz respeito aos dados. Recomendamos abordar essas questões observando os erros padrões bem como as estimativas dos parâmetros, e usando a inferência Bayesiana quando as estimativas forem ruidosas (veja a Seção 9.5), já que o uso de informações \textit{a priori} deve estabilizar estimativas e predições. Quando há o objetivo de ver se boas predições podem ser feitas sem incluir algumas variáveis no modelo, recomendamos a comparação de modelos usando validação cruzada, conforme discutido na Seção 11.8.

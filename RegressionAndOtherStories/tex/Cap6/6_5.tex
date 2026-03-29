@@ -1,0 +1,102 @@
+\subsection*{6.5 O paradoxo da regressão à média}
+
+Agora que passamos pelas etapas de ajuste e plotagem da linha que prevê as alturas das filhas a partir das alturas das mães, podemos retornar à questão das alturas "regredindo para a média".
+
+Quando olhado de certa forma, a inclinação de regressão de 0.54 na Figura 6.3 — de fato, qualquer inclinação diferente de 1 — parece paradoxal. Se mães altas tendem a ter filhas que são apenas um pouco altas (\textit{tallish}), e mães baixas tendem a ter filhas um pouco baixas (\textit{shortish}), isso não implica que as filhas serão mais medianas que suas mães e que, se isso continuar, cada geração será mais mediana que a anterior, até que, após algumas gerações, todos terão quase a mesma altura média? Por exemplo, prevê-se que uma mãe que é 8 polegadas mais alta que a média tenha uma filha 4 polegadas mais alta que a média, cuja filha seria prevista como sendo apenas 2 polegadas mais alta que a média, com a filha \textit{dela} prevista como sendo apenas uma polegada mais alta que a média, e assim por diante.
+
+Mas claramente isso não está acontecendo. Já estamos várias gerações depois de Pearson e Lee, e as alturas das mulheres continuam tão variáveis como sempre.
+
+A resolução do aparente paradoxo é que sim, a altura \textit{prevista} de uma mulher está mais próxima da média, comparada à altura de sua mãe, mas a altura real não é a mesma coisa que a predição, que possui erro; lembre-se da equação (6.1). As predições pontuais regridem em direção à média — é isso que faz o coeficiente ser menor que 1 — e isso reduz a variação. Ao mesmo tempo, no entanto, o erro no modelo — a imperfeição da predição — \textit{adiciona} variação, apenas o suficiente para manter a variação total na altura aproximadamente constante de uma geração para a seguinte.
+
+A regressão à média, portanto, sempre surgirá de alguma forma sempre que as predições forem imperfeitas em um ambiente estável. A imperfeição da predição induz variação, e a regressão na predição pontual é necessária para manter a variação total constante.
+
+\vspace{2em}
+% --- ESPAÇO PARA A IMAGEM DA FIGURA 6.5 ---
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{img/6_5.png}
+  \caption{\textbf{Figura 6.5} \textit{Scatterplot de pontuações simuladas de exames intermediário e final com linha de regressão ajustada, que tem uma inclinação de 0.45, implicando que se um aluno tem um bom desempenho no intermediário, espera-se que ele ou ela não vá tão bem no final, e se um aluno tem um desempenho ruim no intermediário, espera-se que ele ou ela melhore no final; portanto, regressão à média.}}
+\end{figure}
+\vspace{2em}
+
+\subsubsection*{Como a regressão à média pode confundir as pessoas sobre a inferência causal; demonstração usando dados fictícios}
+
+A regressão à média pode ser confusa e tem levado pessoas a atribuir causalidade erroneamente. Para ver como isso pode acontecer, passamos das alturas de pais e filhos para o cenário matematicamente equivalente de alunos que fazem dois testes.
+
+A Figura 6.5 mostra um conjunto de dados hipotético de pontuações de 1000 alunos em um exame intermediário (\textit{midterm}) e em um final. Em vez de usar dados reais, simulamos pontuações de exames usando o seguinte processo simples representando sinal e ruído:
+
+\begin{enumerate}
+  \item Assume-se que cada aluno tenha uma habilidade verdadeira extraída de uma distribuição com média 50 e desvio padrão 10.
+  \item A pontuação de cada aluno no exame intermediário é a soma de dois componentes: a habilidade verdadeira do aluno e um componente aleatório com média 0 e desvio padrão 10, refletindo que o desempenho em qualquer teste específico será imprevisível: um exame intermediário está longe de ser um instrumento de medição perfeito.
+  \item Da mesma forma, a pontuação de cada aluno no exame final é a sua habilidade verdadeira, mais outro componente aleatório e independente.
+\end{enumerate}
+
+Aqui está o nosso código para simular os dados fictícios:
+
+\begin{verbatim}
+n <- 1000
+true_ability <- rnorm(n, 50, 10)
+noise_1 <- rnorm(n, 0, 10)
+noise_2 <- rnorm(n, 0, 10)
+midterm <- true_ability + noise_1
+final <- true_ability + noise_2
+exams <- data.frame(midterm, final)
+\end{verbatim}
+
+Nós então plotamos os dados e a linha de regressão ajustada:
+
+\begin{verbatim}
+fit_1 <- stan_glm(final ~ midterm, data=exams)
+plot(midterm, final, xlab="Midterm exam score", ylab="Final exam score")
+abline(coef(fit_1))
+\end{verbatim}
+
+E aqui está a saída da regressão:
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 24.8   1.4
+midterm      0.5   0.0
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 11.6   0.3
+\end{verbatim}
+
+A inclinação estimada é de 0.5 (veja também a Figura 6.5), que por ser menor que 1 é um exemplo de regressão à média: alunos que obtêm pontuações altas no exame intermediário tendem a obter uma pontuação apenas cerca da metade do valor, comparado à média, no exame final; alunos que obtêm pontuações baixas no exame intermediário obtêm pontuações baixas, mas tipicamente não tão baixas, comparadas à média, no final. Por exemplo, na extrema esquerda da Figura 6.5, há dois alunos que pontuaram zero no exame intermediário e 33 e 42 no final; na extrema direita do gráfico estão três alunos que pontuaram 91 no intermediário e entre 61 e 75 no final.
+
+Pode parecer natural interpretar isso causalmente, dizer que alunos que obtêm boas notas no exame intermediário têm alta habilidade, mas então tendem a ficar autoconfiantes demais e a vadiar; consequentemente, eles tipicamente não vão tão bem no exame final. Da outra direção, a história causal atraente é que os alunos com pontuações ruins no exame intermediário ficam motivados a se esforçar mais, de modo que melhoram quando o exame final chega.
+
+Na verdade, porém, os dados foram simulados a partir de um modelo teórico que \textit{não} continha nenhum efeito motivacional; tanto o intermediário quanto o final eram uma função da habilidade verdadeira mais um ruído aleatório. Sabemos disso porque nós criamos a simulação!
+
+O padrão de regressão à média — ou seja, a inclinação da linha na Figura 6.5 ser menor que 1 — é uma consequência da variação entre a primeira e a segunda observações: um aluno que tira uma nota muito boa no intermediário provavelmente teve um pouco de sorte e também tem um alto nível de habilidade, e então, no exame final, faz sentido que o aluno vá melhor que a média, mas pior que no intermediário.
+
+O ponto é que uma interpretação ingênua dos dados na Figura 6.5 poderia levá-lo a inferir um efeito (alunos com melhores notas sendo preguiçosos no final; alunos com piores notas estudando mais) que é inteiramente espúrio. Esse erro é chamado de "falácia da regressão".
+
+\subsubsection*{Exemplo: Escola de aviação}
+
+Um famoso exemplo do mundo real foi relatado pelos psicólogos Amos Tversky e Daniel Kahneman em 1973:
+
+\begin{quote}
+  Os instrutores de uma escola de aviação adotaram uma política de reforço positivo consistente recomendada por psicólogos. Eles reforçavam verbalmente cada execução bem-sucedida de uma manobra de voo. Após alguma experiência com essa abordagem de treinamento, os instrutores alegaram que, contrariando a doutrina psicológica, o elogio excessivo pela boa execução de manobras complexas tipicamente resulta em um declínio no desempenho na próxima tentativa.
+\end{quote}
+
+Na verdade, porém, eles explicam:
+
+\begin{quote}
+  A regressão é inevitável em manobras de voo porque o desempenho não é perfeitamente confiável e o progresso entre manobras sucessivas é lento. Assim, os pilotos que foram excepcionalmente bem em uma tentativa provavelmente irão deteriorar na próxima, independentemente da reação dos instrutores ao sucesso inicial. Os experientes instrutores de voo na verdade descobriram a regressão, mas a atribuíram ao efeito prejudicial do reforço positivo. Esta história real ilustra um aspecto entristecedor da condição humana. Normalmente reforçamos os outros quando seu comportamento é bom e os punimos quando seu comportamento é ruim. Apenas pela regressão, portanto, é mais provável que melhorem após serem punidos e que deteriorem após serem recompensados. Consequentemente, estamos expostos a um esquema vitalício no qual somos mais frequentemente recompensados por punir os outros, e punidos por recompensar.
+\end{quote}
+
+O ponto dessa história é que uma compreensão \textit{quantitativa} da predição esclarece uma confusão \textit{qualitativa} fundamental sobre variação e causalidade. A partir de considerações puramente matemáticas, espera-se que os melhores pilotos declinem, em relação aos outros, enquanto os piores melhorarão em suas classificações, da mesma forma que esperamos que as filhas de mães altas sejam, em média, altas, mas não tão altas quanto suas mães, e assim por diante.
+
+\subsubsection*{Relação da "regressão à média" com os temas maiores do livro}
+
+A falácia da regressão descrita acima é um exemplo particular de uma interpretação errônea de uma comparação. A ideia fundamental é que, para inferência causal, você deve comparar semelhantes com semelhantes (\textit{compare like with like}).
+
+Podemos aplicar essa ideia aos exemplos de regressão à média. No problema das notas dos testes, a alegação causal é de que ir mal no exame intermediário é uma motivação para os alunos estudarem bastante para o exame final, enquanto os alunos que vão bem no intermediário têm maior probabilidade de relaxar. Nessa comparação, o resultado $y$ é a nota do exame final, e o preditor $x$ é a nota do exame intermediário. O resultado impressionante é que, comparando alunos que diferem em 1 unidade em $x$, a diferença esperada deles é de apenas $\frac{1}{2}$ unidade em $y$.
+
+E por que isso é impressionante? Porque está sendo comparado à inclinação de 1. O padrão observado, conforme mostrado na tabela de regressão e na Figura 6.5, está sendo comparado a um modelo padrão implícito no qual as pontuações dos exames intermediário e final são as mesmas. Mas a comparação entre esses dois modelos é inapropriada porque o modelo padrão não está correto — não há, de fato, nenhuma razão para suspeitar que as pontuações dos exames intermediário e final seriam idênticas na ausência de qualquer intervenção motivacional.
+
+Nosso ponto aqui não é que haja uma análise simples que nos permitiria realizar inferência causal neste cenário. Em vez disso, estamos demonstrando que a regressão à média, juntamente com uma comparação com um modelo implícito (mas, mediante reflexão, inapropriado), pode levar a inferências causais incorretas.
+
+Novamente, no exemplo da escola de aviação, está sendo feita uma comparação com um modelo implícito no qual, na ausência de qualquer reforço positivo ou negativo, o desempenho individual permaneceria inalterado. Mas tal modelo é inapropriado no contexto de variação real de tentativa para tentativa.

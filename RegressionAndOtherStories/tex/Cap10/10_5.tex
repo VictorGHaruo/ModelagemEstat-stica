@@ -1,0 +1,29 @@
+% --- Seção 10.5: Formulando desenhos pareados ou em blocos como um problema de regressão ---
+
+\subsection*{10.5 Formulando desenhos pareados ou em blocos como um problema de regressão}
+
+Discutimos repetidamente como os coeficientes de regressão podem ser interpretados como comparações. Inversamente, muitas vezes pode ser útil expressar comparações como regressões.
+
+\subsubsection*{Experimento completamente aleatorizado}
+
+
+Considere um experimento simples no qual $n$ pessoas são alocadas aleatoriamente em grupos de tratamento e controle, com $n/2$ em cada grupo. A estimativa direta do efeito do tratamento é então $\bar{y}_T - \bar{y}_C$, com erro padrão $\sqrt{\text{sd}_T^2/(n/2) + \text{sd}_C^2/(n/2)}$.
+
+Como discutido na Seção 7.3, podemos expressar essa inferência em uma estrutura de regressão usando o indicador de grupo como um preditor: a estimativa de mínimos quadrados resultante do coeficiente é simplesmente a diferença, $\bar{y}_T - \bar{y}_C$, e o erro padrão será próximo àquele obtido pela fórmula da diferença de médias, com potencialmente uma pequena diferença ao passar da estimativa de variância não agrupada (\textit{unpooled}) para a agrupada (\textit{pooled}). Para o caso simples de nenhum preditor pré-tratamento, a diferença e as inferências de regressão são essencialmente as mesmas; a regressão tem a vantagem de se generalizar para configurações mais complicadas.
+
+\subsubsection*{Desenho pareado}
+
+Em seguida, considere um exemplo mais complicado no qual as $n$ pessoas são primeiro pareadas, com as duas pessoas em cada par sendo alocadas aleatoriamente ao tratamento e controle. A recomendação padrão para analisar tais dados é calcular a diferença dentro de cada par, rotulando-as como $z_i$, para $i = 1, \dots, n/2$, e então estimar o efeito do tratamento e o erro padrão como $\bar{z}$ e $\text{sd}(z)/\sqrt{n/2}$.
+
+Alternativamente, os dados do desenho pareado podem ser analisados usando regressão, neste caso ajustando um modelo em todos os $n$ pontos de dados e incluindo um indicador de tratamento e indicadores para os pares. Primeiro criamos uma variável de índice \texttt{pairs} assumindo valores entre 1 e $n/2$; então ajustamos a regressão,
+
+\begin{verbatim}
+fit <- stan_glm(y ~ treatment + factor(pairs), data=expt)
+\end{verbatim}
+
+usando \texttt{factor} para criar as $n/2$ variáveis indicadoras correspondentes para a regressão. Como discutido na Seção 10.4, o R evitará a colinearidade neste modelo tomando um dos pares como a categoria de referência (\textit{baseline}) e incluindo indicadores para todos os outros, de modo que a regressão tenha $(n/2) + 1$ preditores: um termo constante, um indicador de tratamento e $(n/2) - 1$ indicadores de grupo restantes. O efeito do tratamento é o coeficiente do indicador de tratamento, e sua estimativa será aproximadamente a mesma que a estimativa $\bar{z}$ com erro padrão $\text{sd}(z)/\sqrt{n/2}$ obtida trabalhando com a média das diferenças pareadas. Novamente, a estrutura de regressão tem a vantagem de ser facilmente estendida para a configuração com informações pré-tratamento, que podem ser incluídas como preditores adicionais no modelo.
+
+\subsubsection*{Desenho em blocos}
+
+
+O princípio geral é incluir qualquer informação pré-tratamento que possa ser relevante para prever as medições de desfecho. Por exemplo, considere um desenho em blocos no qual as $n$ pessoas estão em $J$ grupos — elas poderiam ser alunos em salas de aula, por exemplo — com alocação aleatória para tratamento e controle dentro de cada grupo. Então, podemos ajustar uma regressão prevendo a variável de desfecho no indicador de tratamento e em $J - 1$ indicadores de grupo. Para o propósito de estimar o efeito do tratamento, não importa qual grupo é tomado como referência. Novamente, se outras variáveis pré-tratamento estiverem disponíveis, elas podem ser incluídas como preditores adicionais na regressão.

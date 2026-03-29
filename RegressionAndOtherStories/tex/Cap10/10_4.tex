@@ -1,0 +1,226 @@
+% --- Seção 10.4: Variáveis indicadoras ---
+
+\subsection*{10.4 Variáveis indicadoras}
+
+% Nota de margem: Exemplo: Altura e peso
+
+Na Seção 7.3, discutimos como expressar comparações usando regressão com variáveis indicadoras ("dummy"). Exploramos ainda mais essa ideia aqui, ajustando modelos para prever o peso a partir da altura e outras variáveis com base em dados de pesquisa. Aqui estão os dados das primeiras linhas do \textit{data frame} \texttt{earnings}:
+
+\begin{verbatim}
+  height weight male  earn ethnicity education walk exercise smokenow tense angry age
+1     74    210    1 50000     White        16    3        3        2     0     0  45
+2     66    125    0 60000     White        16    6        5        1     0     0  58
+3     64    126    0 30000     White        16    8        1        2     1     1  29
+4     65    200    0 25000     White        17    8        1        2     0     0  57
+\end{verbatim}
+
+Começamos prevendo o peso (\textit{weight}, em libras) a partir da altura (\textit{height}, em polegadas):
+
+\begin{verbatim}
+fit_1 <- stan_glm(weight ~ height, data=earnings)
+print(fit_1)
+\end{verbatim}
+
+o que resulta em,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) -172.9   11.6
+height         4.9    0.2
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 29.1   0.5
+\end{verbatim}
+
+A linha de regressão ajustada é $\text{weight} = -172.9 + 4.9 * \text{height}$:
+
+\begin{itemize}
+    \item Comparando duas pessoas que diferem em altura em uma polegada, a diferença esperada no peso delas é de 4,9 libras.
+    \item O peso previsto para uma pessoa de 0 polegadas de altura é $-172,9$ libras... hmmm, isso não significa muita coisa. A altura média dos adultos americanos é de cerca de 66 polegadas, então vamos colocar desta forma: o peso previsto para uma pessoa com 66 polegadas de altura é $-172.9 + 4.9 * 66$ libras:
+\end{itemize}
+
+\begin{verbatim}
+coefs_1 <- coef(fit_1)
+predicted_1 <- coefs_1[1] + coefs_1[2]*66
+\end{verbatim}
+
+Ou podemos simplesmente usar \texttt{posterior\_predict}:
+
+\begin{verbatim}
+new <- data.frame(height=66)
+pred <- posterior_predict(fit_1, newdata=new)
+\end{verbatim}
+
+que retorna um vetor de comprimento \texttt{n\_sims}, o qual podemos resumir por sua média e desvio padrão:
+
+\begin{verbatim}
+cat("Predicted weight for a 66-inch-tall person is", round(mean(pred)),
+    "pounds with a sd of", round(sd(pred)), "\n")
+\end{verbatim}
+
+\subsubsection*{Centralizando um preditor}
+
+Para melhorar a interpretação dos modelos ajustados, usamos uma versão centralizada da altura como preditor:
+
+\begin{verbatim}
+earnings$c_height <- earnings$height - 66
+fit_2 <- stan_glm(weight ~ c_height, data=earnings)
+\end{verbatim}
+
+resultando em,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 153.4   0.6
+c_height      4.9   0.2
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 29.1   0.5
+\end{verbatim}
+
+\subsubsection*{Incluindo uma variável binária em uma regressão}
+
+Em seguida, expandimos o modelo incluindo uma variável indicadora para o sexo:
+
+\begin{verbatim}
+fit_3 <- stan_glm(weight ~ c_height + male, data=earnings)
+\end{verbatim}
+
+o que resulta em,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 149.6   1.0
+c_height      3.9   0.3
+male         12.0   2.0
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 28.8   0.5
+\end{verbatim}
+
+O coeficiente de 12,0 em \texttt{male} nos diz que, nestes dados, comparando um homem a uma mulher da mesma altura, prever-se-á que o homem seja 12 libras mais pesado.
+Para calcular o peso previsto para uma mulher com 70 polegadas de altura, diga:
+
+\begin{verbatim}
+coefs_3 <- coef(fit_3)
+predicted <- coefs_3[1] + coefs_3[2]*4.0 + coefs_3[3]*0
+\end{verbatim}
+
+Ou,
+
+\begin{verbatim}
+new <- data.frame(c_height=4.0, male=0)
+pred <- posterior_predict(fit_3, newdata=new)
+cat("Predicted weight for a 70-inch-tall woman is", round(mean(pred)),
+    "pounds with a sd of", round(sd(pred)), "\n")
+\end{verbatim}
+
+De qualquer forma, o resultado é 165 libras. A predição pontual correspondente para um homem com 70 polegadas de altura é \texttt{mean(posterior\_predict(fit\_3, newdata=data.frame(c\_height=4.0, male=1)))}, que chega a 177 libras, o que é de fato 12 libras a mais que a predição para a mulher.
+
+\subsubsection*{Usando variáveis indicadoras para múltiplos níveis de um preditor categórico}
+
+A seguir, incluiremos a etnia (\textit{ethnicity}) na regressão. Em nossos dados, essa variável assume quatro níveis, como podemos ver digitando \texttt{table(earnings\$ethnicity)} no console do R:
+
+\begin{verbatim}
+   Black Hispanic    Other    White
+     177      103       37     1473
+\end{verbatim}
+
+Podemos incluir a etnia em nossa regressão como um \textit{fator}:
+
+\begin{verbatim}
+fit_4 <- stan_glm(weight ~ c_height + male + factor(ethnicity), data=earnings)
+print(fit_4)
+\end{verbatim}
+
+o que resulta em,
+
+\begin{verbatim}
+                        Median MAD_SD
+(Intercept)             154.1   2.2
+c_height                  3.8   0.3
+male                     12.2   2.0
+factor(ethnicity)Hispanic -5.9   3.6
+factor(ethnicity)Other    -12.6   5.2
+factor(ethnicity)White     -5.0   2.3
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 28.7   0.5
+\end{verbatim}
+
+A etnia tem quatro níveis em nossos dados, mas olhando cuidadosamente para a saída, vemos apenas três coeficientes para a etnia, para \texttt{Hispanics}, \texttt{Others} e \texttt{Whites}. O grupo que falta é \texttt{Blacks}. Ao calcular a regressão, o R tomou \texttt{Black} como a categoria de \textit{referência} (baseline) contra a qual todos os outros grupos são medidos.
+
+Assim, o coeficiente acima de $-5.9$ implica que, ao comparar uma pessoa Hispânica e uma pessoa Negra com a mesma altura e sexo, o modelo ajustado prevê que a pessoa Hispânica será 5,9 libras mais leve, em média. De forma semelhante, o modelo prevê que uma pessoa "Outra" (\texttt{Other}) seja 12,6 libras mais leve e uma pessoa Branca (\texttt{White}) seja 5,0 libras mais leve do que uma pessoa Negra de mesma altura e sexo.
+
+\subsubsection*{Alterando o nível do fator de referência}
+
+Ao incluir uma variável de fator em uma regressão, qualquer um dos níveis pode ser usado como referência. Por padrão, o R ordena os fatores em ordem alfabética, portanto, neste caso, \texttt{Black} é a primeira categoria e é usada como referência.
+Podemos alterar a categoria de referência definindo diretamente os níveis ao construir o fator:
+
+\begin{verbatim}
+earnings$eth <- factor(earnings$ethnicity,
+  levels=c("White", "Black", "Hispanic", "Other"))
+fit_5 <- stan_glm(weight ~ c_height + male + eth, data=earnings)
+print(fit_5)
+\end{verbatim}
+
+o que resulta em,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 149.1   1.0
+c_height      3.8   0.2
+male         12.2   2.0
+ethBlack      5.0   2.2
+ethHispanic  -0.9   2.9
+ethOther     -7.6   4.6
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 28.3   0.4
+\end{verbatim}
+
+Este modelo usa \texttt{White} como a categoria de referência porque a listamos primeiro ao configurar a variável de fator \texttt{eth}. Analisando os coeficientes:
+
+\begin{itemize}
+    \item No ajuste anterior, o intercepto de 154,1 era o peso previsto para uma pessoa com \texttt{c\_height = 0}, \texttt{male = 0} e \texttt{ethnicity = Black}. Na nova versão, o intercepto de 149,1 é o valor previsto com \texttt{c\_height = 0}, \texttt{male = 0} e \texttt{ethnicity = White}, a nova categoria de referência. A mudança de 5,0 corresponde ao negativo do coeficiente de \texttt{White} na regressão original.
+    \item Os coeficientes para altura e sexo (\texttt{male}) não mudam.
+    \item O coeficiente para \texttt{Black}, que antes era 0 por implicação, já que \texttt{Black} era a categoria de referência e, portanto, não incluída na regressão, agora é 5,0, que é a diferença relativa à nova categoria de referência \texttt{White}.
+    \item O coeficiente para \texttt{Hispanic} aumentou de $-5.9$ para $-0.9$, uma mudança de 5,0 correspondendo à mudança na referência de \texttt{Black} para \texttt{White}.
+    \item O coeficiente para \texttt{Other} também aumenta por esses mesmos 5,0.
+    \item O coeficiente para \texttt{White} aumentou de $-5.0$ para o valor implícito de 0.
+\end{itemize}
+
+Uma abordagem alternativa é criar indicadores para os quatro grupos étnicos diretamente:
+
+\begin{verbatim}
+earnings$eth_White <- ifelse(earnings$ethnicity=="White", 1, 0)
+earnings$eth_Black <- ifelse(earnings$ethnicity=="Black", 1, 0)
+earnings$eth_Hispanic <- ifelse(earnings$ethnicity=="Hispanic", 1, 0)
+earnings$eth_Other <- ifelse(earnings$ethnicity=="Other", 1, 0)
+\end{verbatim}
+
+Não é necessário nomear as novas variáveis desta forma, mas esse tipo de nomenclatura pode, às vezes, facilitar o acompanhamento. De qualquer forma, uma vez que criamos essas variáveis numéricas, podemos incluí-las da maneira usual, por exemplo:
+
+\begin{verbatim}
+fit_6 <- stan_glm(weight ~ height + male + eth_Black + eth_Hispanic +
+  eth_Other, data=earnings)
+\end{verbatim}
+
+\subsubsection*{Usando uma variável de índice para acessar um preditor no nível do grupo}
+
+Às vezes, estamos ajustando uma regressão no nível individual, mas com preditores no nível do grupo. Por exemplo, podemos prever as pontuações dos testes dos alunos dadas as variáveis de contexto dos alunos e também o nível médio de renda dos pais nas escolas dos alunos. Suponha que tenhamos dados de 1000 alunos em 20 escolas, e temos uma variável de índice chamada \texttt{school} que é um vetor de comprimento 1000 que assume valores de 1 a 20, dizendo em qual escola cada aluno está. Além disso, suponha que temos um vetor de comprimento 20 chamado \texttt{income} que é alguma estimativa da renda média dos pais dentro de cada escola. Podemos então criar um preditor no nível do aluno, um vetor de comprimento 1000:
+
+\begin{verbatim}
+school_income <- income[school]
+\end{verbatim}
+
+E então podemos incluí-lo na regressão, por exemplo,
+
+\begin{verbatim}
+stan_glm(score ~ pretest + age + male + school_income, data=students)
+\end{verbatim}

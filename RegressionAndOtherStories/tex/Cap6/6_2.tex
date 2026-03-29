@@ -1,0 +1,102 @@
+\subsection*{6.2 Ajustando uma regressão simples a dados fictícios}
+
+Demonstramos a regressão linear com um exemplo simples em R. Primeiro, carregamos o pacote \texttt{rstanarm}, que nos permite ajustar modelos de regressão usando o motor de inferência estatística Stan:
+
+\begin{verbatim}
+library("rstanarm")
+\end{verbatim}
+
+Simulamos então 20 pontos de dados fictícios $y_i$ a partir do modelo, $y_i = a + bx_i + \epsilon_i$, onde o preditor $x_i$ assume os valores de 1 a 20, o intercepto é $a = 0.2$, a inclinação é $b = 0.3$, e os erros $\epsilon_i$ são normalmente distribuídos com média 0 e desvio padrão $\sigma = 0.5$, de modo que esperamos que aproximadamente dois terços dos pontos caiam dentro de $\pm 1$ erro padrão da linha. Aqui está o código:
+
+\begin{verbatim}
+x <- 1:20
+n <- length(x)
+a <- 0.2
+b <- 0.3
+sigma <- 0.5
+y <- a + b*x + sigma*rnorm(n)
+\end{verbatim}
+
+\subsubsection*{Ajustando uma regressão e exibindo os resultados}
+
+Para ajustar a regressão, configuramos um \textit{data frame} contendo preditor e resultado. O \textit{data frame} pode ter qualquer nome; aqui o chamamos de \texttt{fake} para nos lembrarmos de que esta é uma simulação de dados fictícios:
+
+\begin{verbatim}
+fake <- data.frame(x, y)
+\end{verbatim}
+
+E então podemos ajustar o modelo usando a função \texttt{stan\_glm} (usando Stan para ajustar um modelo linear generalizado) em R; podemos salvar o ajuste usando qualquer nome:
+
+\begin{verbatim}
+fit_1 <- stan_glm(y ~ x, data=fake)
+\end{verbatim}
+
+E então podemos exibir o resultado:
+
+\begin{verbatim}
+print(fit_1, digits=2)
+\end{verbatim}
+
+o que gera:
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept)  0.40   0.23
+x            0.28   0.02
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma  0.49   0.08
+\end{verbatim}
+
+As duas primeiras linhas da saída nos dizem que o intercepto estimado é 0.40 com incerteza 0.23, e a inclinação estimada é 0.28 com incerteza 0.02. O desvio padrão residual $\sigma$ é estimado em 0.49 com uma incerteza de 0.08.
+
+Sob o capô, o ajuste do modelo no Stan produziu um conjunto de simulações resumindo nossas inferências sobre os parâmetros $a$, $b$ e $\sigma$, e a saída na tela mostra a mediana e o \textit{mad sd} (veja a Seção 5.3) para produzir uma estimativa pontual e incerteza para cada parâmetro.
+
+Pode ser útil plotar os dados e a linha de regressão ajustada:
+
+\begin{verbatim}
+plot(fake$x, fake$y, main="Data and fitted regression line")
+a_hat <- coef(fit_1)[1]
+b_hat <- coef(fit_1)[2]
+abline(a_hat, b_hat)
+\end{verbatim}
+
+Para conveniência, também podemos colocar a fórmula no gráfico:
+
+% \begin{verbatim}
+% x_bar <- mean(fake$x)
+% text(x_bar, a_hat + b_hat*x_bar,
+%   paste("y =", round(a_hat, 2), "+", round(b_hat, 2), "* x"), adj=0)
+% \end{verbatim}
+
+O resultado é mostrado na Figura 6.1.
+
+\vspace{2em}
+% --- ESPAÇO PARA A IMAGEM DA FIGURA 6.1 ---
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{img/6_1.png}
+  \caption{\textbf{Figura 6.1} \textit{Exemplo simples de uma linha de regressão ajustada a dados fictícios. Os 20 pontos de dados foram simulados a partir do modelo, $y = 0.2 + 0.3x + \text{erro}$, com erros que eram independentes e normalmente distribuídos com média 0 e desvio padrão 0.5.}}
+\end{figure}
+\vspace{2em}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lccc}
+    \hline
+    Parâmetro & Valor assumido & Estimativa & Incerteza \\ \hline
+    $a$       & 0.2            & 0.40       & 0.23      \\
+    $b$       & 0.3            & 0.28       & 0.02      \\
+    $\sigma$  & 0.5            & 0.49       & 0.08      \\ \hline
+  \end{tabular}
+  \caption*{\textbf{Figura 6.2} \textit{Após simular 20 pontos de dados fictícios de uma regressão linear simples, $y_i = a + bx_i + \epsilon_i$, com erros $\epsilon_i$ extraídos de uma distribuição normal com média 0 e desvio padrão $\sigma$, ajustamos uma regressão linear a esses dados e obtemos estimativas e incertezas para os três parâmetros do modelo. Podemos ver que as estimativas são aproximadamente consistentes com os valores de parâmetros especificados.}}
+\end{table}
+
+\subsubsection*{Comparando estimativas com valores de parâmetros assumidos}
+
+Tendo ajustado o modelo a dados fictícios, podemos agora comparar as estimativas dos parâmetros com seus valores assumidos. Para simplicidade, resumimos os resultados na Figura 6.2, que simplesmente repete os resultados do modelo de regressão ajustado na página 82.
+
+Para ler esses resultados, comece com o intercepto $a$, que definimos como 0.2 nas simulações. Após ajustar o modelo a dados fictícios, a estimativa é 0.40, o que é muito diferente do 0.2 assumido — mas a incerteza, ou erro padrão, na estimativa é 0.23. Grosso modo, esperamos que a diferença entre a estimativa e o valor verdadeiro esteja dentro de 1 erro padrão em 68\% do tempo, e dentro de 2 erros padrão em 95\% do tempo; veja a Figura 4.1. Portanto, se o valor verdadeiro é 0.2 e o erro padrão é 0.23, não é surpresa que a estimativa acabe sendo 0.40. Da mesma forma, as estimativas para $b$ e $\sigma$ estão a aproximadamente um erro padrão de distância de seus valores verdadeiros.
+
+Como acabamos de ilustrar, qualquer simulação de dados fictícios dada com dados contínuos não reproduziria exatamente os valores de parâmetros assumidos. Sob simulações repetidas, no entanto, deveríamos ver a cobertura apropriada, como ilustrado na Figura 4.2. Demonstramos a simulação de dados fictícios para regressão linear de forma mais completa na Seção 7.2.

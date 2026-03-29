@@ -1,0 +1,59 @@
+\subsection*{6.3 Interprete coeficientes como comparações, não efeitos}
+
+Os coeficientes de regressão são comumente chamados de "efeitos", mas essa terminologia pode ser enganosa. Ilustramos com um exemplo de um modelo de regressão ajustado a dados de pesquisa de 1.816 respondentes, prevendo ganhos anuais em milhares de dólares, dada a altura em polegadas e o sexo, codificado como \texttt{male = 1} para homens e \texttt{0} para mulheres:
+
+\begin{verbatim}
+earnings$earnk <- earnings$earn/1000
+fit_2 <- stan_glm(earnk ~ height + male, data=earnings)
+print(fit_2)
+\end{verbatim}
+
+Isso produz,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) -26.0   11.8
+height        0.6    0.2
+male         10.6    1.5
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma  21.4    0.3
+\end{verbatim}
+
+A coluna da esquerda acima mostra os parâmetros estimados do modelo, e a coluna da direita fornece as incertezas nesses parâmetros. Focamos aqui no modelo estimado, adiando a discussão da incerteza inferencial até o próximo capítulo.
+
+A tabela começa com os coeficientes de regressão, que entram no modelo ajustado:
+
+$$ \text{earnings} = -26.0 + 0.6 * \text{height} + 10.6 * \text{male} + \text{erro}. $$
+
+Em seguida vem \texttt{sigma}, o desvio padrão residual, estimado em 21,4, o que indica que os ganhos estarão dentro de $\pm 21.400$ do preditor linear para cerca de 68\% dos pontos de dados e estarão dentro de $\pm 2 * \$ 21.400 = \$ 42.800$ do preditor linear aproximadamente 95\% do tempo. Os 68\% e 95\% vêm das propriedades da distribuição normal revisadas na Figura 3.7; embora os erros neste modelo não sejam nem de perto normalmente distribuídos, podemos usar essas probabilidades como uma linha de base aproximada ao interpretar o desvio padrão residual.
+
+  Podemos ter uma noção desse desvio padrão residual comparando-o ao desvio padrão dos dados e, em seguida, estimando a proporção da variância explicada, que calculamos como 1 menos a proporção da variância não explicada:
+
+  \begin{verbatim}
+R2 <- 1 - sigma(fit_2)^2 / sd(earnings$earnk)^2
+\end{verbatim}
+
+  que retorna o valor $R^2 = 0.10$, significando que o modelo linear é responsável por apenas 10\% da variância nos ganhos nestes dados. Isso faz sentido, dado que os ganhos das pessoas variam muito, e a maior parte dessa variação não tem nada a ver com altura ou sexo. Discutiremos o $R^2$ mais adiante na Seção 11.6; por enquanto, você pode simplesmente pensar nele como uma maneira de colocar uma escala em $\sigma$, o desvio padrão residual.
+
+Temos que ter cuidado para não interpretar exageradamente o modelo ajustado. Por exemplo, pode parecer natural relatar que o efeito estimado da altura é de \$ 600 e o efeito estimado do sexo é de \$ 10.600.
+
+Estritamente falando, no entanto, é inapropriado rotulá-los como "efeitos" — pelo menos, não sem muitas suposições. Dizemos isso porque definimos um \textit{efeito} como a mudança associada a algum \textit{tratamento}, ou intervenção. Dizer que "o efeito da altura nos ganhos" é de \$ 600 é sugerir que, se aumentássemos a altura de alguém em uma polegada, seus ganhos aumentariam em um valor esperado de \$ 600. Mas não é bem isso que está sendo estimado no modelo. Em vez disso, o que se observa é um padrão observacional, de que pessoas mais altas na amostra têm ganhos maiores em média. Esses dados permitem comparações \textit{entre pessoas} (between-person), mas falar do efeito da altura é fazer referência a uma comparação hipotética \textit{dentro da mesma pessoa} (within-person).
+
+\vspace{2em}
+% --- ESPAÇO PARA A IMAGEM DA FIGURA 6.3 ---
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/6_3.png}
+  \caption{\textbf{Figura 6.3} \textit{(a) Scatterplot adaptado de dados de Pearson e Lee (1903) das alturas de mães e suas filhas adultas, junto com a linha de regressão prevendo as alturas das filhas a partir das alturas das mães. (b) A linha de regressão por si só, apenas para tornar o padrão mais fácil de ver. A linha passa automaticamente pela média dos dados e tem uma inclinação de $0.54$, implicando que, em média, a diferença da altura de uma filha em relação à média (das alturas das mulheres) é apenas cerca da metade da diferença da altura de sua mãe em relação à média.}}
+\end{figure}
+\vspace{2em}
+
+Como, então, podemos pensar no coeficiente para a altura no modelo ajustado? Podemos dizer que, sob o modelo ajustado, a diferença média nos ganhos, comparando duas pessoas do mesmo sexo, mas com uma polegada de diferença na altura, é de \$ 600. \textit{A interpretação mais segura de uma regressão é como uma comparação}.
+
+Da mesma forma, seria inapropriado dizer que o "efeito do sexo" estimado é de \$ 10.600. É melhor dizer que, ao comparar duas pessoas com a mesma altura, mas sexos diferentes, os ganhos do homem serão, em média, \$ 10.600 a mais que os da mulher no modelo ajustado.
+
+Sob algumas condições, as inferências entre pessoas derivadas de uma análise de regressão podem ser interpretadas como efeitos causais — veja os Capítulos 18–21 —, mas, como ponto de partida, recomendamos descrever os coeficientes de regressão em termos preditivos ou descritivos, em vez de causais.
+
+Para resumir: a regressão é uma ferramenta matemática para fazer predições. Os coeficientes de regressão às vezes podem ser interpretados como efeitos, mas sempre podem ser interpretados como comparações médias.

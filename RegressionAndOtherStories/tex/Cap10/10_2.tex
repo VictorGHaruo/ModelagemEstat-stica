@@ -1,0 +1,24 @@
+% --- Seção 10.2: Interpretando coeficientes de regressão ---
+
+\subsection*{10.2 Interpretando coeficientes de regressão}
+
+\subsubsection*{Nem sempre é possível alterar um preditor mantendo todos os outros constantes}
+
+Interpretamos as inclinações da regressão como comparações de indivíduos que diferem em um preditor enquanto estão nos mesmos níveis dos outros preditores. Em alguns contextos, também se pode imaginar a manipulação dos preditores para alterar alguns ou manter outros constantes — mas tal interpretação não é necessária. Isso se torna mais claro quando consideramos situações nas quais é logicamente impossível alterar o valor de um preditor mantendo o valor de outro constante. Por exemplo, se um modelo inclui tanto $IQ$ quanto $IQ^2$ como preditores, não faz sentido considerar mudanças em $IQ$ mantendo $IQ^2$ constante. Ou, como discutimos na próxima seção, se um modelo inclui \texttt{mom\_hs}, \texttt{mom\_iq} e sua interação, \texttt{mom\_hs:mom\_iq}, não faz sentido considerar qualquer um desses três com os outros dois mantidos constantes.
+
+\subsubsection*{Interpretações contrafactuais e preditivas}
+
+No contexto mais geral da regressão linear múltipla, vale a pena ser mais explícito sobre como interpretamos os coeficientes em geral. Distinguimos entre duas interpretações de coeficientes de regressão:
+
+\begin{itemize}
+    \item A \textit{interpretação preditiva} considera como a variável de desfecho difere, em média, ao comparar dois grupos de itens que diferem em 1 no preditor relevante, sendo idênticos em todos os outros preditores. Sob o modelo linear, o coeficiente é a diferença esperada em $y$ entre esses dois itens. Esta é o tipo de interpretação que descrevemos até agora.
+    \item A \textit{interpretação contrafactual} é expressa em termos de mudanças dentro dos indivíduos, em vez de comparações entre indivíduos. Aqui, o coeficiente é a mudança esperada em $y$ causada pela adição de 1 ao preditor relevante, enquanto deixa todos os outros preditores no modelo inalterados. Por exemplo, ``alterar o QI materno de 100 para 101 levaria a um esperado aumento de 0,6 na pontuação do teste da criança''. Este tipo de interpretação surge na inferência causal.
+\end{itemize}
+
+Textos introdutórios de estatística e regressão às vezes alertam contra a última interpretação, mas depois permitem fraseados semelhantes, como ``uma mudança de 10 no QI materno está \textit{associada} a uma mudança de 6 pontos na pontuação da criança''. A última expressão também não é necessariamente correta. A partir dos dados isoladamente, uma regressão nos diz apenas sobre \textit{comparações entre unidades}, não sobre \textit{mudanças dentro das unidades}.
+
+Assim, a interpretação mais cuidadosa dos coeficientes de regressão é em termos de comparações, por exemplo, ``Ao comparar duas crianças cujas mães têm o mesmo nível de educação, a criança cuja mãe é $x$ pontos de QI mais alta é prevista para ter uma pontuação de teste que é $0,6x$ maior, em média''. Ou, ``Comparando dois itens $i$ e $j$ que diferem por uma quantidade $x$ no preditor $k$ mas são idênticos em todos os outros preditores, a diferença prevista $y_i - y_j$ é $\beta_k x$, em média''. Esta é uma forma desajeitada de colocar as coisas, o que ajuda a explicar por que as pessoas costumam preferir formulações mais simples, como ``uma mudança de 1 em $x_k$ causa, ou está associada a, uma mudança de $\beta$ em $y$'' — mas esses tipos de expressões podem ser terrivelmente enganosos. Você apenas tem que aceitar que a regressão, embora seja uma poderosa ferramenta de análise de dados, pode ser difícil de interpretar. Retornaremos nos Capítulos 18--21 às condições sob as quais as regressões podem ser interpretadas causalmente.
+
+\vspace{2em}
+% [Espaço para imagens, caso existam figuras específicas para esta seção no original]
+\vspace{2em}

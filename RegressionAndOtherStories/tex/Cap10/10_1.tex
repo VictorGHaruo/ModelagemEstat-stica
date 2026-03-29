@@ -1,0 +1,97 @@
+\section*{Capítulo 10}
+\section*{Regressão linear com múltiplos preditores}
+
+À medida que passamos do modelo simples, $y = a + bx + \text{erro}$, para o mais geral $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \text{erro}$, surgem complexidades, envolvendo escolhas de quais preditores $x$ incluir no modelo, interpretações dos coeficientes e como eles interagem, e a construção de novos preditores a partir de variáveis existentes para capturar a natureza discreta e a não linearidade. Precisamos aprender como construir e entender modelos à medida que novos preditores são adicionados. Discutimos esses desafios através de uma série de exemplos ilustrados com código em R e gráficos de dados e modelos ajustados.
+
+\section*{10.1 Adicionando preditores a um modelo}
+
+% Nota de margem: Exemplo: Testes de QI de crianças
+
+Coeficientes de regressão são tipicamente mais complicados de interpretar com múltiplos preditores porque a interpretação para qualquer coeficiente dado é, em parte, contingente nas outras variáveis do modelo. O coeficiente $\beta_k$ é a diferença média ou esperada no resultado $y$, comparando duas pessoas que diferem em uma unidade no preditor $x_k$ enquanto são iguais em todos os outros preditores. Isso às vezes é dito de forma abreviada como comparar duas pessoas (ou, mais genericamente, duas unidades observacionais) que diferem em $x_k$ com todos os outros preditores mantidos constantes. Ilustramos com um exemplo, começando com preditores únicos e depois juntando-os. Ajustamos uma série de regressões prevendo pontuações de testes cognitivos de crianças em idade pré-escolar dadas as características de suas mães, usando dados de uma pesquisa com mulheres americanas adultas e seus filhos (uma subamostra da \textit{National Longitudinal Survey of Youth}).
+
+\subsection*{Começando com um preditor binário}
+
+Começamos modelando as pontuações dos testes das crianças dado um indicador se a mãe se formou no ensino médio (codificado como 1) ou não (codificado como 0). Ajustamos o modelo em R como \texttt{stan\_glm(kid\_score \sim mom\_hs, data=kidiq)}, e o resultado é:
+
+$$ \text{kid\_score} = 78 + 12 * \text{mom\_hs} + \text{erro}. \quad (10.1) $$
+
+Este modelo resume a diferença nas pontuações médias dos testes entre os filhos de mães que concluíram o ensino médio e aqueles com mães que não concluíram. A Figura 10.1 exibe como a linha de regressão passa pela média de cada subpopulação.
+
+O intercepto, 78, é a pontuação média (ou prevista) para crianças cujas mães não concluíram o ensino médio. Para ver isso algebricamente, considere que para obter as pontuações previstas para essas crianças nós apenas definiríamos \texttt{mom\_hs} como 0. Para obter as pontuações médias dos testes para crianças (ou a pontuação prevista para uma única criança) cujas mães concluíram o ensino médio, nós apenas substituiríamos por 1 para obter $78 + 12 * 1 = 90$.
+
+A diferença entre as médias dessas duas subpopulações é igual ao coeficiente de \texttt{mom\_hs}, e nos diz que os filhos de mães que concluíram o ensino médio pontuam 12 pontos a mais, em média, do que os filhos de mães que não concluíram o ensino médio.
+
+\vspace{1.5em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.1 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/10_1.png}
+    \caption{\textit{Pontuação do teste da criança plotada em relação a um indicador se a mãe concluiu o ensino médio. Sobreposta está a linha de regressão, que passa pela média de cada subpopulação definida pelo nível de escolaridade materna. A variável indicadora para a conclusão do ensino médio sofreu "jitter" (isto é, um número aleatório foi adicionado a cada valor de x para que os pontos não fiquem exatamente uns sobre os outros).}}
+\end{figure}
+\vspace{1.5em}
+
+\vspace{1.5em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.2 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/10_2.png}
+    \caption{\textit{Pontuação do teste da criança plotada em relação ao QI materno com a linha de regressão sobreposta. Cada ponto na linha pode ser concebido como uma pontuação de teste prevista para crianças com mães que têm o QI correspondente, ou como a pontuação média para uma subpopulação de crianças com mães com esse QI.}}
+\end{figure}
+\vspace{1.5em}
+
+\subsection*{Um único preditor contínuo}
+
+Se em vez disso tentarmos um preditor contínuo, a pontuação da mãe em um teste de QI, o modelo ajustado é:
+
+$$ \text{kid\_score} = 26 + 0.6 * \text{mom\_iq} + \text{erro} \quad (10.2) $$
+
+e é mostrado na Figura 10.2. Podemos pensar na linha como representando as pontuações previstas nos testes para crianças em cada um dos vários níveis de QI materno, ou as pontuações médias nos testes para as subpopulações definidas por essas pontuações.
+
+Se compararmos as pontuações médias dos testes das crianças para subpopulações que diferem no QI materno em 1 ponto, esperamos ver que o grupo com maior QI materno alcance 0,6 pontos a mais em média. Talvez uma comparação mais interessante fosse entre grupos de crianças cujas mães tivessem QIs que diferissem em 10 pontos — essas crianças seriam esperadas a ter pontuações que diferissem em 6 pontos em média.
+
+Para entender o termo constante na regressão, devemos considerar um caso com valores zero de todos os outros preditores. Neste exemplo, o intercepto de 26 reflete as pontuações previstas nos testes para crianças cujas mães têm pontuações de QI iguais a zero. Esta não é a quantidade mais útil — não observamos nenhuma mulher com zero de QI. Discutiremos uma transformação simples na Seção 10.4 que dá ao intercepto uma interpretação mais útil.
+
+\subsection*{Incluindo ambos os preditores}
+
+Agora considere uma regressão linear das pontuações dos testes das crianças em dois preditores: o indicador de conclusão do ensino médio materno e o QI materno. No R, ajustamos e exibimos uma regressão com dois preditores desta forma:
+
+\begin{verbatim}
+fit_3 <- stan_glm(kid_score ~ mom_hs + mom_iq, data=kidiq)
+print(fit_3)
+\end{verbatim}
+
+\vspace{1.5em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.3 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/10_3.png}
+    \caption{\textit{Pontuação do teste da criança plotada em relação ao QI materno. Pontos claros representam crianças cujas mães se formaram no ensino médio e pontos escuros representam crianças cujas mães não se formaram no ensino médio. Sobrepostas estão as linhas da regressão da pontuação do teste da criança no QI materno e no indicador de ensino médio materno (a linha mais escura para crianças cujas mães não concluíram o ensino médio, a linha mais clara para crianças cujas mães que concluíram o ensino médio).}}
+\end{figure}
+\vspace{1.5em}
+
+E aqui está o resultado:
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 25.7   5.9
+mom_hs       6.0   2.4
+mom_iq       0.6   0.1
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 18.2   0.6
+\end{verbatim}
+
+\subsection*{Entendendo o modelo ajustado}
+
+A linha ajustada da regressão acima é mostrada na Figura 10.3 e tem a forma,
+
+$$ \text{kid\_score} = 26 + 6 * \text{mom\_hs} + 0.6 * \text{mom\_iq} + \text{erro} \quad (10.3) $$
+
+Este modelo força a inclinação da regressão da pontuação do teste da criança sobre a pontuação de QI da mãe a ser a mesma para cada subgrupo de educação materna. Na Seção 10.3 consideramos um modelo de \textit{interação} no qual as inclinações das duas linhas diferem. Primeiro, no entanto, interpretamos os coeficientes no modelo (10.3):
+
+\begin{itemize}
+    \item \textit{O intercepto}. Se uma criança tivesse uma mãe com um QI de 0 e que não completou o ensino médio (assim, \texttt{mom\_hs} = 0), então preveríamos que a pontuação desta criança no teste seria 26. Esta não é uma previsão útil, já que nenhuma mãe tem QIs de 0. Nas Seções 12.1–12.2 discutiremos maneiras de tornar o intercepto mais interpretável.
+    \item \textit{O coeficiente da conclusão do ensino médio materno}. Comparando crianças cujas mães têm o mesmo QI, mas que diferiram sobre terem ou não concluído o ensino médio, o modelo prevê uma diferença esperada de 6 em suas pontuações de teste.
+    \item \textit{O coeficiente do QI materno}. Comparando crianças com o mesmo valor de \texttt{mom\_hs}, mas cujas mães diferem em 1 ponto no QI, esperaríamos ver uma diferença de 0,6 pontos na pontuação do teste da criança (equivalentemente, uma diferença de 10 nos QIs das mães corresponde a uma diferença de 6 pontos para seus filhos).
+\end{itemize}

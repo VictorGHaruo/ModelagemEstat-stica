@@ -1,0 +1,26 @@
+% --- Seção 10.8: Regressão ponderada ---
+
+\subsection*{10.8 Regressão ponderada}
+
+Como discutido na Seção 8.1, a regressão de mínimos quadrados é equivalente à estimativa de máxima verossimilhança, sob o modelo no qual os erros são independentes e normalmente distribuídos com variância igual. Na soma dos resíduos quadráticos, cada termo recebe o mesmo peso.
+
+Mas em alguns cenários faz sentido ponderar alguns pontos de dados mais do que outros ao ajustar o modelo, e pode-se realizar \textit{mínimos quadrados ponderados} (\textit{weighted least squares}), onde a estimativa $\hat{\beta}_{\text{wls}}$ é aquela que minimiza $\sum_{i=1}^n w_i(y_i - X_i\beta)^2$, para algum $w = (w_1, \dots, w_n)$ especificado de pesos não negativos. Pontos com pesos maiores contam mais nesta fórmula, então a linha de regressão é forçada a ficar mais próxima deles.
+
+Como na estimativa de mínimos quadrados ordinários (8.2), pode-se usar álgebra matricial para derivar a estimativa de mínimos quadrados ponderados, que resulta em,
+$$ \hat{\beta} = (X^t W^{-1} X)^{-1} X^t W^{-1} y, \quad (10.6) $$
+onde $W$ é a matriz de pesos, $W = \text{Diag}(w)$.
+
+\subsubsection*{Três modelos que levam à regressão ponderada}
+
+Mínimos quadrados ponderados podem ser derivados de três modelos diferentes:
+\begin{enumerate}
+    \item \textit{Usando dados observados para representar uma população maior.} Esta é a maneira mais comum pela qual os pesos de regressão são usados na prática. Uma regressão ponderada é ajustada a dados de amostra para estimar o modelo linear (não ponderado) que seria obtido se pudesse ser ajustado a toda a população. Por exemplo, suponha que nossos dados vêm de uma pesquisa que sobreamostra (\textit{oversamples}) mulheres brancas mais velhas, e estamos interessados em estimar a regressão populacional. Então, atribuiríamos ao respondente da pesquisa um peso que é proporcional ao número de pessoas desse tipo na população representada por aquela pessoa na amostra. Neste exemplo, homens, pessoas mais jovens e membros de minorias étnicas teriam pesos maiores. Incluir esses pesos na regressão é uma forma de minimizar aproximadamente a soma dos erros quadráticos com relação à população em vez da amostra.
+    \item \textit{Observações duplicadas.} De forma mais direta, suponha que cada ponto de dados possa representar uma ou mais observações reais, de modo que $i$ representa uma coleção de $w_i$ pontos de dados, todos os quais por acaso têm $x_i$ como seu vetor de preditores, e onde $y_i$ é a média das $w_i$ variáveis de desfecho correspondentes. Então a regressão ponderada no conjunto de dados compactado, $(x, y, w)$, é equivalente à regressão não ponderada nos dados originais.
+    \item \textit{Variâncias desiguais.} De uma direção completamente diferente, mínimos quadrados ponderados é a estimativa de máxima verossimilhança para o modelo de regressão com erros independentes normalmente distribuídos com variâncias desiguais, onde $\text{sd}(\epsilon_i)$ é proporcional a $1/\sqrt{w_i}$. Ou seja, medições com maior variância recebem menor peso ao ajustar o modelo. Como discutido mais adiante na Seção 11.1, variâncias desiguais não são tipicamente um problema grave para o objetivo de estimar coeficientes de regressão, mas tornam-se mais importantes ao fazer predições sobre casos individuais.
+\end{enumerate}
+
+Estes três modelos resultam todos na mesma estimativa pontual, mas implicam em erros padrões diferentes e distribuições preditivas diferentes. Para o cenário mais usual no qual os pesos são usados para ajustar diferenças entre a amostra e a população, uma vez que os pesos tenham sido construídos e disponibilizados para nós, primeiro renormalizamos o vetor de pesos para ter média 1 (no R, definimos \texttt{w <- w/mean(w)}), e então podemos incluí-los como um argumento na regressão (por exemplo, \texttt{stan\_glm(y \sim x, data=data, weights=w)}).
+
+\subsubsection*{Usando uma matriz de pesos para contabilizar erros correlacionados}
+
+A fórmula (10.6) também pode ser aplicada usando uma matriz de pesos $W$, com isso produzindo a estimativa de máxima verossimilhança para o modelo com erros normalmente distribuídos com matriz de covariância $W^{-1}$. Isso às vezes é chamado de mínimos quadrados generalizados (\textit{generalized least squares}). Modelos com correlações aparecem na análise de séries temporais, estatística espacial, amostras de conglomerados (\textit{cluster samples}) e outros cenários com dados estruturados.

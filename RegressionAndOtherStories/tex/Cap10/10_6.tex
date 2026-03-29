@@ -1,0 +1,139 @@
+% --- Seção 10.6: Exemplo: incerteza na previsão de eleições parlamentares ---
+
+\subsection*{10.6 Exemplo: incerteza na previsão de eleições parlamentares}
+
+Ilustramos predições baseadas em simulação no contexto de um modelo de eleições para o Congresso dos EUA. Primeiro construímos um modelo para prever a eleição de 1988 a partir da eleição de 1986, depois aplicamos o modelo para prever 1990 a partir de 1988 e, em seguida, verificamos essas predições contra os resultados reais em 1990.
+
+\subsubsection*{Contexto}
+
+Os Estados Unidos são divididos em 435 distritos eleitorais, e definimos o resultado $y_i$, para $i = 1, \dots, n = 435$, como sendo a proporção do partido Democrata no voto bipartidário (ou seja, excluindo os votos para partidos que não sejam os Democratas e os Republicanos) no distrito $i$ em 1988. A Figura 10.5 mostra um histograma dos dados $y$.\footnote{Dados e código para este exemplo estão na pasta \texttt{Congress}.}
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.5 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/10_5.png}
+    \caption{\textit{Histograma dos dados das eleições parlamentares de 1988. Os picos nas extremidades esquerda e direita representam Republicanos e Democratas não contestados (candidatos únicos), respectivamente.}}
+\end{figure}
+\vspace{2em}
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.6 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/10_6.png}
+    \caption{\textit{(a) Dados das eleições parlamentares de 1986 e 1988. Cruzes correspondem a eleições com titulares Republicanos concorrendo em 1988, pontos correspondem a titulares Democratas e círculos abertos correspondem a assentos vagos. O preditor "incumbency" (situação de titularidade) no modelo de regressão é igual a $0$ para os círculos, $+1$ para os pontos e $-1$ para as cruzes. Resultados de eleições não contestadas (em 0 e 1) sofreram um leve "jitter". (b) Dados para a análise de regressão, com eleições não contestadas de 1988 removidas e valores de eleições não contestadas de 1986 substituídos por 0,25 e 0,75. A linha $y = x$ está incluída como comparação em ambos os gráficos.}}
+\end{figure}
+\vspace{2em}
+
+Como a variação nos dados pode ser compreendida? Que informação seria relevante para prever o resultado de uma eleição parlamentar? Antes de mais nada, é útil saber se ambos os partidos estão disputando a eleição; os picos nas duas extremidades do histograma revelam que muitas das eleições não foram contestadas. Depois disso, pareceria fazer sentido usar o resultado em cada distrito da eleição anterior mais recente, que foi em 1986. Além disso, usamos o conhecimento sobre se o titular — o atual ocupante do assento parlamentar — está concorrendo à reeleição.
+
+Nosso modelo de regressão tem os seguintes preditores:
+\begin{itemize}
+    \item Um termo constante.
+    \item A parcela Democrata do voto bipartidário no distrito $i$ na eleição anterior.
+    \item Titularidade (\textit{Incumbency}): um indicador que é igual a $+1$ se o distrito $i$ era ocupado em 1988 por um Democrata que está concorrendo à reeleição, $-1$ se um Republicano estava concorrendo à reeleição, e $0$ se a eleição estava aberta — isto é, se nenhum dos dois candidatos estava ocupando o assento naquele momento.
+\end{itemize}
+
+Como o preditor de titularidade é categórico, podemos exibir os dados em um único \textit{scatterplot} usando símbolos diferentes para titulares Republicanos, titulares Democratas e assentos abertos; veja a Figura 10.6a.
+
+Ajustaremos uma regressão linear. Os dados — o número de votos para cada candidato — são discretos, mas o número de votos dentro de cada distrito é grande o suficiente para que essencialmente nada seja perdido ao ajustar um modelo contínuo.
+
+\subsubsection*{Questões de dados}
+
+Estamos prevendo resultados distrito por distrito dados o resultado da eleição anterior e o conhecimento sobre se o titular está concorrendo à reeleição. As eleições primárias ocorrem tipicamente em setembro, e por isso é razoável esperar ter essa informação cerca de dois meses antes da eleição geral de novembro.
+
+Muitas eleições não foram contestadas em um ano ou outro, de modo que a proporção de votos é exatamente 0 ou 1. Seria possível simplesmente incluir esses casos no modelo como estão; no entanto, em vez disso, imputamos o valor de 0,25 para Republicanos não contestados e 0,75 para Democratas não contestados, os quais foram escolhidos para aproximar a proporção de votos recebidos pelo candidato Democrata se a eleição realmente tivesse sido contestada. De forma mais geral, podemos imputar valores aleatórios da distribuição de resultados de eleições contestadas que precedem uma corrida não contestada, mas para os nossos propósitos aqui, a imputação simples é suficiente. O conjunto de dados ajustado é exibido na Figura 10.6b.
+
+\subsubsection*{Ajustando o modelo}
+
+Configuramos uma regressão para prever o voto (a parcela Democrata do voto bipartidário em cada distrito), dado o \texttt{past\_vote} (a parcela dos Democratas na eleição anterior) e a \texttt{incumbency} (a variável $-1/0/1$ que acabamos de definir). Primeiro prevemos 1988 a partir de 1986, o que exige extrair as variáveis apropriadas do conjunto de dados:
+
+\begin{verbatim}
+data88 <- data.frame(vote=congress$v88_adj, past_vote=congress$v86_adj,
+  inc=congress$inc88)
+fit88 <- stan_glm(vote ~ past_vote + inc, data=data88)
+\end{verbatim}
+
+o que resulta em,
+
+\begin{verbatim}
+            Median MAD_SD
+(Intercept) 0.24   0.02
+past_vote   0.52   0.03
+inc         0.10   0.01
+
+Auxiliary parameter(s):
+      Median MAD_SD
+sigma 0.07   0.00
+\end{verbatim}
+
+Este modelo tem alguns problemas, como pode ser visto pelo exame cuidadoso do gráfico de antes e depois na Figura 10.6b: as eleições em assentos abertos (mostradas por círculos abertos naquele gráfico) estão em sua maioria fora da linha de regressão, sugerindo uma possível interação — isto é, inclinações diferentes para titulares e assentos abertos. Além disso, o salto entre os valores médios de $y$ logo abaixo e logo acima de $x = 0,5$ não é completamente ajustado pelo preditor \texttt{incumbency\_88}. E estamos ignorando qualquer incerteza nas potenciais parcelas de votos para as eleições não contestadas, que foram simplesmente imputadas como 0,25 e 0,75. Modelos melhores podem ser ajustados a esses dados (veja o Exercício 19.10), mas o ajuste da regressão simples aqui é suficiente para demonstrar os princípios da inferência preditiva baseada em simulação.
+
+\subsubsection*{Simulação para inferências e predições de novos pontos de dados}
+
+Executar o \texttt{stan\_glm} produz um conjunto de sorteios de simulação expressando a incerteza nos parâmetros do modelo ajustado. Podemos acessar essas simulações extraindo-as do objeto do modelo ajustado:
+
+\begin{verbatim}
+sims88 <- as.matrix(fit88)
+\end{verbatim}
+
+\vspace{2em}
+% --- ESPAÇO PARA INSERIR FIGURA 10.7 ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/10_7.png}
+    \caption{\textit{Resultados de simulação para o modelo de previsão de eleições parlamentares. Os valores previstos $\tilde{y}_i$ correspondem à eleição de 1990.}}
+\end{figure}
+\vspace{2em}
+
+As cinco primeiras colunas da Figura 10.7 mostram os valores simulados dos parâmetros e os resumos de suas distribuições a posteriori. Usamos as simulações, juntamente com os dados de 1988 e informações de titularidade em 1990, para prever o resultado da eleição distrito por distrito em 1990. Começamos criando uma nova matriz de preditores, $\tilde{X}$:
+
+\begin{verbatim}
+data90 <- data.frame(past_vote=congress$v88_adj, inc=congress$inc90)
+\end{verbatim}
+
+Em seguida, simulamos predições dos novos resultados:
+
+\begin{verbatim}
+pred90 <- posterior_predict(fit88, newdata=data90)
+\end{verbatim}
+
+Esta é uma matriz com \texttt{n\_sims} linhas e uma coluna para cada distrito eleitoral previsto, assim, o subconjunto da matriz na Figura 10.7 rotulado de $\tilde{y}_1$ a $\tilde{y}_{435}$.
+
+\subsubsection*{Simulação preditiva para uma função não linear de novos dados}
+
+Para o exemplo das eleições parlamentares, para realizar a inferência no resumo, $\sum_{i=1}^{\tilde{n}} I(\tilde{y}_i > 0.5)$, o número de eleições vencidas pelos Democratas em 1990, somamos as linhas da matriz:
+
+\begin{verbatim}
+dems_pred <- rowSums(pred90 > 0.5)
+\end{verbatim}
+
+A última coluna da Figura 10.7 mostra os resultados. Cada linha representa o resultado de uma simulação aleatória diferente. Também poderíamos calcular essa soma em um loop:
+
+\begin{verbatim}
+dems_pred <- rep(NA, n_sims)
+for (s in 1:n_sims) {
+  dems_pred[s] <- sum(pred90[s,] > 0.5)
+}
+\end{verbatim}
+
+As linhas inferiores da Figura 10.7 mostram a mediana, a média e o desvio padrão para cada parâmetro e resultado simulado. As médias e medianas dos parâmetros $\sigma$ e $\beta$ são quase idênticas às estimativas pontuais. As diferenças se devem à variação porque há apenas 4000 simulações. As 4000 simulações mostram alguma variação a posteriori, incerteza inferencial que se reflete nos erros padrões (os MAD SDs para os parâmetros relatados na saída da regressão), junto com correlações a posteriori que não são exibidas na saída, mas são capturadas na verossimilhança e nas simulações.
+
+As próximas colunas na tabela mostram os resultados futuros das eleições, que em cada distrito têm uma incerteza preditiva de cerca de 0,07, o que faz sentido, já que o desvio padrão estimado a partir da regressão é $\hat{\sigma} = 0.07$. As incertezas preditivas são ligeiramente superiores a $\hat{\sigma}$, mas por uma quantia muito pequena, uma vez que o número de pontos de dados na regressão original é grande, e os valores de $x$ para as predições estão todos dentro do intervalo dos dados originais; lembre-se da equação (9.2).
+
+Por fim, as entradas no canto inferior direito da Figura 10.7 dão uma média preditiva de 260,1 e desvio padrão de 2,5 para o número de distritos a serem ganhos pelos Democratas. Essa estimativa e desvio padrão \textit{não poderiam} simplesmente ser calculados a partir das estimativas e incertezas para os distritos individuais. A simulação é o único método prático de avaliar a incerteza preditiva para essa função não linear dos resultados previstos.
+
+O número real de assentos conquistados pelos Democratas na eleição de 1990 foi 267, o que por acaso está dentro da margem de previsões, mas isso é, de certa forma, um pouco de sorte, já que o modelo, da forma como foi construído, não permite variações partidárias nacionais do tipo que acontecem de uma eleição para outra. Dito de outra forma, o intercepto do modelo que prevê 1988 a partir de 1986 não é o mesmo que o intercepto para prever 1990 a partir de 1988, e seria um erro aplicar diretamente o primeiro modelo para fazer previsões a partir do segundo conjunto de dados.
+
+\subsubsection*{Combinando simulação e cálculos analíticos}
+
+Em alguns cenários, é útil complementar a inferência baseada em simulação com análise matemática. Por exemplo, retornamos ao problema da Seção 3.6 de estimar a probabilidade de que a eleição em um determinado distrito termine empatada ou dentro da margem de um voto de um empate exato. Esse cálculo é relevante na estimativa da probabilidade de que um voto individual seja decisivo, e a comparação dessas probabilidades entre distritos ou estados pode ser relevante para decisões de alocação de recursos de campanha.
+
+Na Seção 3.6, estimamos a probabilidade de uma eleição empatada dada uma previsão usando a distribuição normal. Aqui discutimos como calcular essa probabilidade usando simulações preditivas. Considere um distrito, $i$, com $n_i$ eleitores. Aproximamos a distribuição preditiva de $\tilde{y}_i$, a proporção de votos do candidato Democrata, como contínua — o que é perfeitamente razoável, já que os $n_i$ estão na casa das dezenas ou centenas de milhares — e assim um empate é aproximado pelo contínuo $\tilde{y}_i$ estando no intervalo $[\frac{1}{2} - \frac{1}{2n_i}, \frac{1}{2} + \frac{1}{2n_i}]$.
+
+Como podemos estimar essa probabilidade por simulação? A maneira mais direta é realizar muitas simulações preditivas e contar a proporção para as quais $\tilde{y}_i$ cai no intervalo $0.5 \pm 1/(2n_i)$. Infelizmente, para valores de $n_i$ realistas, esse intervalo é tão pequeno que milhares ou milhões de simulações poderiam ser necessárias para estimar essa probabilidade com precisão. Por exemplo, não seria muito útil descobrir que 0 de 1000 simulações caíram dentro do intervalo.
+
+Uma abordagem melhor é combinar resultados de simulação e analíticos: primeiro calcule 1000 simulações de $\tilde{y}$, como mostrado, em seguida, para cada distrito calcule a proporção de simulações que caem entre 0,49 e 0,51, por exemplo, e divida por $0.02 n_i$ (ou seja, o número de intervalos de largura $1/n_i$ que cabem entre 0,49 e 0,51). Ou calcule a proporção caindo entre 0,45 e 0,55, e divida por $0.1 n_i$. Para alguns distritos, a probabilidade ainda será estimada em zero após 1000 simulações, mas o zero estimado será muito mais preciso.
+
+Probabilidades estimadas para eventos extremamente raros podem ser calculadas neste exemplo usando o fato de que distribuições preditivas de uma regressão linear seguem a distribuição $t$ com $n-k$ graus de liberdade. Podemos usar 1000 simulações para calcular uma média preditiva e desvio padrão para cada $\tilde{y}_i$, então usar as probabilidades de cauda da distribuição $t_{n-3}$ (neste exemplo, o modelo tem três coeficientes) para calcular a probabilidade de cair no intervalo $0.5 \pm 1/(2n_i)$.
